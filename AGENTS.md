@@ -21,7 +21,7 @@
 | 新实验、复核、纠错 | [协议与记录模板](docs/experiments/template.md) · [文档规范](docs/STANDARDS.md) |
 | 工作区隔离与交接 | [协作流程](docs/governance/agent-collaboration.md) |
 | 分支、PR、钩子和 CI | [仓库治理](docs/governance/repository-governance.md) · [主线保护](.github/rulesets/README.md) |
-| 数据、外部成果与授权 | [许可草案](docs/governance/license-draft.md) · [安全策略](SECURITY.md) |
+| 数据、外部成果与授权 | [正式许可](LICENSE) · [贡献说明](CONTRIBUTING.md) · [安全策略](SECURITY.md) |
 
 ## 研究边界
 

@@ -32,4 +32,4 @@ python3 -B scripts/test_governance.py
 
 ## 使用范围
 
-项目计划采用源码可见许可。[许可草案](docs/governance/license-draft.md)尚未生效，不据此授予项目复用、分发、训练或商用权。平台条款、适用法律和第三方材料各自的条款仍适用。
+项目采用 [RadishGenesis Source-Available License 1.0](LICENSE)，允许在授权平台上为个人学习和参考而阅读原创代码、脚本和研究文档。复制运行、复现实验、修改分发、模型训练和商用等额外用途请事先取得书面许可。适用法律、平台条款和单独授权已允许的行为不受影响。第三方材料和研究产物另看各自的条款。

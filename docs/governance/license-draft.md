@@ -1,13 +1,14 @@
 ---
-maintenance: living
-status: open
+maintenance: frozen
+status: closed
+authority: reference
 ---
 
 # RadishGenesis 源码可见许可草案
 
-**DRAFT · 未生效 · 2026-12-24**
+**历史草案 · 2026-12-24 · 已由[正式许可 1.0](../../LICENSE)取代**
 
-本页供审议，未作为正式许可证采纳，不授予新的使用权。根目录暂不放置生效的 `LICENSE`。以下是拟议条款，方括号中的信息留待定稿。
+下文保留讨论阶段的提案和待决事项，仅供回顾。适用范围、贡献条款和联系渠道均以根目录的正式许可为准。
 
 ## 拟议条款
 

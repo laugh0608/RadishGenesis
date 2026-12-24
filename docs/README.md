@@ -16,4 +16,4 @@
 - [文档规范](STANDARDS.md) · [协作流程](governance/agent-collaboration.md)
 - [仓库治理](governance/repository-governance.md) · [ADR 0001 分支和 PR](adr/0001-branch-and-pr-governance.md) · [ADR 0002 首次发布](adr/0002-bootstrap-baselines.md)
 - [Ruleset 模板与启用流程](../.github/rulesets/README.md)
-- [源码可见许可草案](governance/license-draft.md) · [行为准则](../CODE_OF_CONDUCT.md) · [安全策略](../SECURITY.md)
+- [源码可见许可](../LICENSE) · [历史草案](governance/license-draft.md) · [行为准则](../CODE_OF_CONDUCT.md) · [安全策略](../SECURITY.md)

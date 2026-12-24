@@ -1,0 +1,80 @@
+RadishGenesis Source-Available License
+Version 1.0, December 24, 2026
+
+Copyright (c) 2026 RadishGenesis Project Owner. All rights reserved.
+
+1. Read-Only Permission
+
+You may view and read the original RadishGenesis source code, scripts,
+documentation and research protocols on platforms authorized by the
+copyright owner, such as GitHub, for personal reference and study.
+
+2. Reservation of Rights
+
+The permission in Section 1 is the only permission granted to you by
+this license. No additional copyright, patent or trademark license is
+granted, expressly or by implication.
+
+Nothing in this license limits rights you have under applicable law,
+rights provided independently by applicable platform terms (including
+viewing and forking public repositories within GitHub), or rights granted
+to you by a separate written agreement with the copyright owner.
+
+3. Restrictions
+
+Subject to Section 2, you must obtain prior written permission from the
+copyright owner before doing any of the following with all or part of
+the covered materials:
+
+- copying, downloading, mirroring, publishing or redistributing them
+- building, running, deploying or hosting the software
+- modifying, translating, adapting or creating derivative works
+- selling, renting, sublicensing or otherwise exploiting them commercially
+- using them to train or fine-tune models or to compile training datasets
+- removing or altering copyright, attribution or license notices
+
+4. Research Materials
+
+The reading permission does not grant a right to obtain or reuse datasets,
+trajectories, model weights, checkpoints, recordings or other experiment
+artifacts. Consult the separate terms, if any, for each such item.
+References to artifacts do not grant access to them. This license does
+not claim exclusive rights in abstract ideas, mathematical facts or
+independently developed work.
+
+5. Contributions
+
+If you intentionally submit a patch, pull request or other material for
+inclusion in RadishGenesis, you represent that you have the right to do so.
+Unless otherwise agreed in writing, you grant the project owner a perpetual,
+worldwide, non-exclusive, royalty-free, irrevocable license to use, modify,
+relicense and distribute that contribution. You retain ownership of your
+contribution. Ordinary discussion alone does not constitute a submission
+for inclusion.
+
+6. Third-Party Materials
+
+This license applies only to original materials that the project owner
+has the right to license. Third-party software, publications, data and
+other materials remain subject to their respective licenses.
+
+7. Disclaimer of Warranty
+
+TO THE EXTENT PERMITTED BY APPLICABLE LAW, THE MATERIALS ARE PROVIDED
+"AS IS", WITHOUT WARRANTIES OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT.
+NO PARTICULAR RESEARCH OUTCOME, PERFORMANCE OR REPRODUCIBILITY IS GUARANTEED.
+
+8. Limitation of Liability
+
+TO THE EXTENT PERMITTED BY APPLICABLE LAW, THE COPYRIGHT OWNER AND
+CONTRIBUTORS SHALL NOT BE LIABLE FOR CLAIMS, DAMAGES OR OTHER LIABILITY
+ARISING FROM THE MATERIALS OR THEIR USE, WHETHER IN CONTRACT, TORT OR
+OTHERWISE.
+
+9. Permission Requests and Priority
+
+For reproduction of experiments, commercial use, redistribution or
+other permissions, contact luobo@radishx.com with the materials, version
+and intended use. If another project document conflicts with this license
+on the use of covered materials, this LICENSE file controls.

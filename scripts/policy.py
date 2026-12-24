@@ -10,7 +10,7 @@ WORKFLOW = ".github/workflows/pr-check.yml"
 EXECUTABLES = {".githooks/" + name for name in ("commit-msg", "pre-commit", "pre-push")}
 EXECUTABLES.update({"scripts/check-repo.sh", ".radish-assets/check.sh", ".radish-size/check.sh"})
 REQUIRED = set("""
-.editorconfig .gitattributes .gitignore README.md AGENTS.md CLAUDE.md
+.editorconfig .gitattributes .gitignore README.md AGENTS.md CLAUDE.md LICENSE
 CODE_OF_CONDUCT.md SECURITY.md CONTRIBUTING.md .github/PULL_REQUEST_TEMPLATE.md
 .github/ISSUE_TEMPLATE/config.yml .github/ISSUE_TEMPLATE/bug-report.yml
 .github/ISSUE_TEMPLATE/research-proposal.yml .github/rulesets/README.md

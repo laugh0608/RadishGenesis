@@ -20,7 +20,7 @@ status: open
 | 生存目标 | [条件推导与反例](../research/shelter.md) | 从给定目标到真实学习过程的证据 |
 | G01 | 规则、配对对照、指标草案 | 独立枚举、预算、统计判据、预注册 |
 | 系统 | [概念边界](../architecture/boundaries.md) | 可运行的世界、个体、回放和盲测 |
-| 仓库 | [开发治理](../governance/repository-governance.md)与[主线保护模板](../../.github/rulesets/README.md) | 远端启用、真实 PR 验证、许可定稿 |
+| 仓库 | [正式许可 1.0](../../LICENSE)、[开发治理](../governance/repository-governance.md)与[主线保护](../../.github/rulesets/README.md) | 真实 PR 事件下的合并门禁验证 |
 
 2026-12-24 初始化时只读核对了 GitHub。公开仓库尚无引用，默认名称字段为 `main`，允许 squash，规则集列表为空。仓内目标为 `master`、禁 squash 和严格的 `Candidate Quality`。此处记录的是起点，后续以远端读回为准。
 
