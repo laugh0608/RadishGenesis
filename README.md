@@ -12,6 +12,8 @@ RadishGenesis 是一个研究智能起源的微型世界项目。我们希望能
 
 | 想了解什么 | 入口 |
 | --- | --- |
+| 如何从一个没有预设个体的宇宙，问到「自己」何时诞生 | [第一个宇宙](docs/research/first-universe.md) · [忒修斯之船](docs/research/continuity.md) |
+| 为什么从选择实验一路追问到个体的起源 | [起源札记](docs/research/origins.md) |
 | 一个生存目标能推出多少探索行为 | [永恒庇护所与一比特信息](docs/research/shelter.md) |
 | 怎样区分求知、习惯和碰巧猜对 | [G01 · 三块石头和一股水](docs/experiments/G01-stones.md) |
 | 谁能看见暗闸，谁可以改变策略 | [世界、个体与观察者](docs/architecture/boundaries.md) |
