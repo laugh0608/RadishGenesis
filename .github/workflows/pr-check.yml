@@ -1,0 +1,70 @@
+name: PR Checks
+
+on:
+  pull_request:
+    branches: [dev, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: genesis-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  repository:
+    name: Repo Hygiene
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the merge candidate or dispatched commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check binary asset policy
+        if: github.event_name == 'pull_request'
+        shell: bash
+        env:
+          RADISH_ASSET_BASE: ${{ github.event.pull_request.base.sha }}
+          RADISH_ASSET_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: bash .radish-assets/check.sh --range "$RADISH_ASSET_BASE" "$RADISH_ASSET_HEAD"
+      - name: Check repository size policy
+        if: github.event_name == 'pull_request'
+        shell: bash
+        env:
+          RADISH_SIZE_BASE: ${{ github.event.pull_request.base.sha }}
+          RADISH_SIZE_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: bash .radish-size/check.sh --range "$RADISH_SIZE_BASE" "$RADISH_SIZE_HEAD"
+      - name: Validate the candidate tree
+        run: ./scripts/check-repo.sh
+      - name: Inspect every incoming commit
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: ./scripts/check-repo.sh --range "$BASE_SHA" "$HEAD_SHA"
+      - name: Inspect the full history on manual runs
+        if: github.event_name == 'workflow_dispatch'
+        run: ./scripts/check-repo.sh --history "$GITHUB_SHA"
+      - name: Exercise governance regressions
+        run: python3 -B scripts/test_governance.py
+
+  candidate:
+    name: Candidate Quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    if: always()
+    needs: [repository]
+    steps:
+      - name: Require success from every dependency
+        env:
+          CHECKS: ${{ toJSON(needs) }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          checks = json.loads(os.environ['CHECKS'])
+          if 'repository' not in checks or any(job.get('result') != 'success' for job in checks.values()):
+              raise SystemExit('A required check did not succeed')
+          PY

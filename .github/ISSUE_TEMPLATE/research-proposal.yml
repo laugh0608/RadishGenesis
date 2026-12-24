@@ -1,0 +1,29 @@
+name: 研究提案
+description: 提出一个可区分的解释或需要改进的实验。
+title: "[研究] "
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: 希望解释的现象与竞争解释
+    validations:
+      required: true
+  - type: textarea
+    id: intervention
+    attributes:
+      label: 只改一个条件会怎样
+      description: 说明世界、个体和观察者分别知道什么。
+    validations:
+      required: true
+  - type: textarea
+    id: falsifier
+    attributes:
+      label: 什么结果会推翻猜想
+      description: 同时给出最简单的捷径或对照。
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: 相关文献或既有证据
+      description: 请提供出处与适用条件，避免上传未授权原件。

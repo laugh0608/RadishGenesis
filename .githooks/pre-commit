@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+bash .radish-assets/check.sh --staged
+bash .radish-size/check.sh --staged
+exec ./scripts/check-repo.sh --staged

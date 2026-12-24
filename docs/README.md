@@ -1,0 +1,19 @@
+# 文档导航
+
+## 研究
+
+- [当前进度与下一步](status/current.md)
+- [研究路线与停止条件](roadmap.md)
+- [永恒庇护所与一比特信息](research/shelter.md)
+- [研究规范与证据等级](research/method.md)
+- [世界、个体与观察者的边界](architecture/boundaries.md)
+- [G01 · 三块石头和一股水](experiments/G01-stones.md)
+- [实验协议与复核记录模板](experiments/template.md)
+
+## 协作
+
+- [仓库入口](../README.md) · [协作约定](../AGENTS.md) · [贡献说明](../CONTRIBUTING.md)
+- [文档规范](STANDARDS.md) · [协作流程](governance/agent-collaboration.md)
+- [仓库治理](governance/repository-governance.md) · [ADR 0001](adr/0001-branch-and-pr-governance.md)
+- [Ruleset 模板与启用流程](../.github/rulesets/README.md)
+- [源码可见许可草案](governance/license-draft.md) · [行为准则](../CODE_OF_CONDUCT.md) · [安全策略](../SECURITY.md)

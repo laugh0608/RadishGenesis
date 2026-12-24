@@ -1,0 +1,3 @@
+# Initial repository has no commits yet; after the first commit, replace baseline with $(git rev-parse HEAD) before pushing or running --range.
+version	1.0.1
+baseline	0000000000000000000000000000000000000000

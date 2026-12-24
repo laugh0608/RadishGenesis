@@ -1,0 +1,25 @@
+name: 错误报告
+description: 报告推导、文档、检查或实验实现中的可复现问题。
+title: "[问题] "
+body:
+  - type: textarea
+    id: scope
+    attributes:
+      label: 影响范围
+      description: 文件、协议或版本，以及受影响的主张。
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: 最小反例或复现步骤
+      description: 只用合成或脱敏输入，勿提交真实凭据或运行材料。
+    validations:
+      required: true
+  - type: textarea
+    id: difference
+    attributes:
+      label: 实际现象与预期
+      description: 说明预期所依赖的假设及证据。
+    validations:
+      required: true
