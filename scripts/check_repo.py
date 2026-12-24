@@ -83,6 +83,19 @@ def history(base, head):
     print(f"History checked: {count} commits")
 
 
+def check_bootstrap(head):
+    # The root cannot contain its own ID. A later commit records both baselines.
+    require(git("rev-parse", "--is-shallow-repository").strip() == b"false", "bootstrap requires full history")
+    roots = git("rev-list", "--max-parents=0", head).decode().splitlines()
+    require(len(roots) == 1, "bootstrap requires a single root")
+    files = snapshot(head)
+    for name in (".radish-assets/policy.tsv", ".radish-size/policy.tsv"):
+        policy_text = files.get(name, "")
+        entries = [line for line in policy_text.splitlines() if line.startswith("baseline\t")]
+        require(entries == [f"baseline\t{roots[0]}"], f"{name}: expected the root baseline")
+        require(Path(name).read_bytes() == policy_text.encode(), f"{name}: local policy differs from push candidate")
+
+
 def push(remote, url, lines):
     updates = []
     for line in lines:
@@ -93,8 +106,9 @@ def push(remote, url, lines):
                  and all(u[0] == DEV and not u[3].strip("0") for u in updates)
                  and len({u[1] for u in updates}) == 1
                  and git("rev-parse", "--verify", DEV).decode().strip() == updates[0][1]
-                 and git("rev-list", "--count", DEV).strip() == b"1"
                  and not git("for-each-ref", "--format=%(refname)", "refs/remotes/origin/"))
+    if bootstrap:
+        check_bootstrap(updates[0][1])
     intervals = set()
     for _, new, ref, old in updates:
         creation = not old.strip("0")

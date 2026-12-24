@@ -4,7 +4,7 @@ maintenance: normative
 
 # 仓库治理
 
-稳定主线与日常集成的选择见 [ADR 0001](../adr/0001-branch-and-pr-governance.md)。这里的要求适用于获授权的操作。首个根提交、分支创建和远端保护有[单独的启用步骤](../../.github/rulesets/README.md)。
+稳定主线与日常集成的选择见 [ADR 0001](../adr/0001-branch-and-pr-governance.md)。首次发布需满足 [ADR 0002](../adr/0002-bootstrap-baselines.md) 的唯一根与共享门禁条件。这里的要求适用于获授权的操作。分支创建和远端保护有[单独的启用步骤](../../.github/rulesets/README.md)。
 
 ## 分支与晋级
 
@@ -43,7 +43,7 @@ maintenance: normative
 ## PR 与 CI
 
 - PR 前获取最新基线，核对上游、差异、待提交内容和候选 SHA，运行上述本地检查及专题验证。分支更新后重查，不能沿用旧 SHA 的结论。
-- [PR Checks](../../.github/workflows/pr-check.yml) 监听目标为 `dev`、`master` 的 PR 和手动触发。权限为只读内容，不传递仓库秘密。PR 检查合并候选树，另对事件中的 base 与 head 检查传入历史。手动运行通过 `--history HEAD_SHA` 检查所选提交的完整可达历史。晋级仍须核对真实 PR 事件的结果。
+- [PR Checks](../../.github/workflows/pr-check.yml) 监听目标为 `dev`、`master` 的 PR 和手动触发。权限为只读内容，不传递仓库秘密。PR 检查合并候选树，另对事件中的 base 与 head 检查传入历史。手动运行通过 `--history HEAD_SHA` 检查完整可达历史，并对两个共享门禁执行 `--range 0 HEAD_SHA`，覆盖各自基线之后的提交。晋级仍须核对真实 PR 事件的结果。
 - `Repo Hygiene` 承担仓库检查和治理回归。`Candidate Quality` 是唯一稳定的必需检查名，始终评估依赖，要求每项均成功。失败、取消、跳过和缺项不能当作通过。新增组件须同步依赖、回归和本页。
 - 合并前复核 PR 目标、最新 head SHA、基线、实际检查来源及结论、未解决讨论、合并方式和授权范围。涉及工作流或钩子时专门审查检查器自身。通过门禁不等于实验验收。
 

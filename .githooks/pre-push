@@ -8,14 +8,6 @@ else
   ./scripts/check-repo.sh --pre-push "$1" "$2" </dev/null
 fi
 
-zero="0000000000000000000000000000000000000000"
-if [ "${RADISH_GENESIS_BOOTSTRAP:-0}" = "1" ] &&
-   grep -Fq "baseline	$zero" .radish-assets/policy.tsv &&
-   grep -Fq "baseline	$zero" .radish-size/policy.tsv; then
-  echo "[pre-push] Bootstrap push uses zero baseline placeholders; update .radish-assets/policy.tsv and .radish-size/policy.tsv to the root commit SHA next." >&2
-  exit 0
-fi
-
 if [ -n "$refs" ]; then
   printf "%s\n" "$refs" | bash .radish-assets/check.sh --pre-push
   printf "%s\n" "$refs" | bash .radish-size/check.sh --pre-push

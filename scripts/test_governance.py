@@ -146,10 +146,8 @@ class GitTests(unittest.TestCase):
                          (dev, stable.replace(ZERO, child))]:
                 with self.assertRaises(ValueError):
                     send(*rows)
-            # This synthetic repository has no project files. Only stub the final manifest check.
-            with patch.object(policy, "repository") as verify:
+            with self.assertRaisesRegex(ValueError, "root baseline"):
                 send(dev, stable)
-                verify.assert_called_once_with({})
             check.git("update-ref", "refs/remotes/origin/master", root)
             with self.assertRaises(ValueError):
                 send(dev, stable)
@@ -170,7 +168,7 @@ class GitTests(unittest.TestCase):
                 if name.endswith("/policy.tsv"):
                     lines = path.read_text(encoding="utf-8").splitlines()
                     normalized = [f"baseline\t{ZERO}" if line.startswith("baseline\t") else line for line in lines]
-                    path.write_text("\n".join(normalized) + "\n", encoding="utf-8", newline="\n")
+                    path.write_bytes(("\n".join(normalized) + "\n").encode())
             elif name.startswith("docs/") and path.name != "README.md":
                 path.write_bytes(b"---\nmaintenance: living\n---\n# Fixture\n")
             else:
@@ -183,17 +181,27 @@ class GitTests(unittest.TestCase):
         check.git("update-ref", check.DEV, root)
         data = "".join(f"{check.DEV} {root} {target} {ZERO}\n" for target in (check.MASTER, check.DEV))
         hook = [".githooks/pre-push", "origin", check.ORIGIN]
+        with patch.dict(os.environ, RADISH_GENESIS_BOOTSTRAP="1"):
+            run = subprocess.run(hook, input=data, text=True, capture_output=True)
+            self.assertNotEqual(run.returncode, 0)
+            self.assertIn("root baseline", run.stderr)
+        for policy_file in (".radish-assets/policy.tsv", ".radish-size/policy.tsv"):
+            content = Path(policy_file).read_text(encoding="utf-8").replace(ZERO, root)
+            Path(policy_file).write_bytes(content.encode())
+        check.git("add", ".radish-assets/policy.tsv", ".radish-size/policy.tsv")
+        child = self.fixture("chore(governance): record policy baselines", root)
+        tip = self.fixture("docs: finalize launch", child)
+        check.git("update-ref", check.DEV, tip)
+        data = data.replace(root, tip)
         run = subprocess.run(hook, input=data, text=True, capture_output=True)
         self.assertNotEqual(run.returncode, 0)
         with patch.dict(os.environ, RADISH_GENESIS_BOOTSTRAP="1"):
             run = subprocess.run(hook, input=data, text=True, capture_output=True)
             self.assertEqual(run.returncode, 0, run.stderr)
-        for policy_file in (".radish-assets/policy.tsv", ".radish-size/policy.tsv"):
-            content = Path(policy_file).read_text(encoding="utf-8").replace(ZERO, root)
-            Path(policy_file).write_text(content, encoding="utf-8", newline="\n")
-        check.git("add", ".radish-assets/policy.tsv", ".radish-size/policy.tsv")
-        child = self.fixture("chore(governance): record policy baselines", root)
-        check.git("update-ref", check.DEV, child)
+            check.git("update-ref", "refs/remotes/origin/master", tip)
+            run = subprocess.run(hook, input=data, text=True, capture_output=True)
+            self.assertNotEqual(run.returncode, 0)
+        check.git("update-ref", "refs/remotes/origin/master", root)
         run = subprocess.run(hook, input=f"{check.DEV} {child} {check.DEV} {root}\n", text=True, capture_output=True)
         self.assertEqual(run.returncode, 0, run.stderr)
         for flags in (["--history", child], ["--range", root, child]):

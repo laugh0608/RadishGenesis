@@ -47,7 +47,11 @@ jobs:
         run: ./scripts/check-repo.sh --range "$BASE_SHA" "$HEAD_SHA"
       - name: Inspect the full history on manual runs
         if: github.event_name == 'workflow_dispatch'
-        run: ./scripts/check-repo.sh --history "$GITHUB_SHA"
+        shell: bash
+        run: |
+          bash .radish-assets/check.sh --range 0 "$GITHUB_SHA"
+          bash .radish-size/check.sh --range 0 "$GITHUB_SHA"
+          ./scripts/check-repo.sh --history "$GITHUB_SHA"
       - name: Exercise governance regressions
         run: python3 -B scripts/test_governance.py
 

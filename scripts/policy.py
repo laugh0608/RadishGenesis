@@ -146,7 +146,9 @@ def repository(files):
                  '        run: bash .radish-assets/check.sh --range "$RADISH_ASSET_BASE" "$RADISH_ASSET_HEAD"',
                  '        run: bash .radish-size/check.sh --range "$RADISH_SIZE_BASE" "$RADISH_SIZE_HEAD"',
                  '        run: ./scripts/check-repo.sh --range "$BASE_SHA" "$HEAD_SHA"',
-                 '        run: ./scripts/check-repo.sh --history "$GITHUB_SHA"',
+                 '          bash .radish-assets/check.sh --range 0 "$GITHUB_SHA"',
+                 '          bash .radish-size/check.sh --range 0 "$GITHUB_SHA"',
+                 '          ./scripts/check-repo.sh --history "$GITHUB_SHA"',
                  '        run: python3 -B scripts/test_governance.py',
                  '          CHECKS: ${{ toJSON(needs) }}'):
         require(line in workflow.splitlines(), f"workflow contract missing: {line.strip()}")
