@@ -1,6 +1,6 @@
 # RadishGenesis 协作约定
 
-本仓按 Radish 系列人机协作基线 v1 组织，本文独立生效。启动无需读取兄弟仓。`CLAUDE.md` 只指向本文件。
+本仓按 [RadishIntelligence/.github `agent-policy/v1`](https://github.com/RadishIntelligence/.github/tree/main/agent-policy/v1) 人机协作基线组织，本文独立生效。启动无需读取兄弟仓。`CLAUDE.md` 只指向本文件。
 
 ## 开始工作
 

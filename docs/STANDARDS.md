@@ -9,7 +9,7 @@ maintenance: normative
 ## 归属与更新
 
 - [文档导航](README.md)只列入口。[当前进度](status/current.md)把未完成的下一步放在前面，给出验收、限制和停止线。[路线](roadmap.md)保留问题之间的依赖。
-- 长期取舍归 `adr/`，协作归 `governance/`，条件推导归 `research/`，装置和评估归 `experiments/`。有实测后再建立 `records/`。冻结的决定由新决定替代，原文保留。
+- 长期取舍归 `adr/`，协作归 `governance/`，条件推导归 `research/`，装置和评估归 `experiments/`。有实测后再建立 `records/`。被否决但保留了有价值实测或排错证据的方案归入 `deprecated/`，标注 `status: closed` 与 `maintenance: frozen`。冻结的决定由新决定替代，原文保留。
 - A 级涉及世界规律、观测接口、学习信号、评估、隐私或公共契约，同批更新权威正文、当前进度和受影响的示意图或示例。
 - B 级改变完成度、阻塞或结论，补证据并更新当前进度。C 级内部整理保持语义、验收和操作均不变，可仅在变更说明中交代。
 - 附外部来源须给出标题、原始链接、核对日期、支持的具体论点与限制。私聊、绝对路径、原始日志、真实身份资料不进入公开材料。
@@ -25,7 +25,7 @@ maintenance: normative
 | `statusNote` | 单行非空说明。状态为 `partial` 或 `blocked` 时必填 |
 | `authority` | 外部或纯参考材料用 `reference`，不自动成为开发依据 |
 
-文档维护属性只描述如何更新。实验是否已运行、是否复现须在正文列证据。`status: done` 也可能对应一个被反例否定的猜想。
+文档维护属性只描述如何更新。实验是否已运行、是否复现须在正文列证据。`status: done` 也可能对应一个被反例否定的猜想。目录级参考或归档分区（如 `reference/`、`archive/`、`deprecated/`）优先于单文件字段；外来材料升级为正式规范前须按本规范改写后再移出，禁止仅删除 `authority` 假提级。
 
 ## 文本检查
 
