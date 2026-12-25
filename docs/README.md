@@ -9,6 +9,7 @@
 - [起源札记 · 从一次推理到忒修斯之船](research/origins.md)
 - [第一个宇宙 · 局部规律、补缺与全暗](research/first-universe.md)
 - [忒修斯之船与第一个「自己」](research/continuity.md)
+- [从共享到共同维持](research/interdependence.md)
 - [永恒庇护所与一比特信息](research/shelter.md)
 - [研究规范与证据等级](research/method.md)
 - [世界、个体与观察者的边界](architecture/boundaries.md)

@@ -37,7 +37,8 @@ maintenance: living
 | 子专题与原来源 | 阶段与协同 | 核对与证据口径 |
 | --- | --- | --- |
 | [第一个宇宙 · 三角网格推导](research/first-universe.md) | S1；向连续性问题提供两种初态与全暗证明 | 纸面计算与反例；已区分亮点增长、原位补缺与有限网格吸收态，尚无仿真 |
-| [忒修斯之船与第一个「自己」](research/continuity.md) | S1（当前优先），承接三角网格的连续性问题 | 一比特回传与固定回放的纸面反例。以[外部痕迹](research/continuity.md#external-traces)检验边界，重叠、暂停和分支继承仍待界定 |
+| [忒修斯之船与第一个「自己」](research/continuity.md) | S1，承接三角网格的连续性问题 | 一比特回传与固定回放的纸面反例。以[外部痕迹](research/continuity.md#external-traces)检验边界，重叠、暂停和分支继承仍待界定 |
+| [从共享到共同维持](research/interdependence.md) | S1，从回传载体延伸到共享回路与组织边界 | 分开原网格、单粒子和双色信号的条件推导。互利、依赖、连接恢复各有反例，尚无自然形成或主动协调的证据 |
 | [起源札记 · 从一次推理到忒修斯之船](research/origins.md) | S0 背景参考（`authority: reference`） | 历史推导脉络与外部先例留档，不替代现行路线、协议或实现依据 |
 
 <a id="world-architecture"></a>
