@@ -5,7 +5,7 @@ status: open
 
 # 当前进度
 
-**2026-12-24 · 研究定义阶段**
+**2026-12-25 · 研究定义阶段**
 
 ## 下次从忒修斯之船开始
 
@@ -28,8 +28,8 @@ status: open
 | 个体起源 | 两种排列的一步漂移、局部恢复与最终全暗的证明 | 个体边界、组织与信息延续的因果判据 |
 | 生存目标 | [条件推导与反例](../research/shelter.md) | 从给定目标到真实学习过程的证据 |
 | G01 | 规则、配对对照、指标草案 | 独立枚举、预算、统计判据、预注册 |
-| 系统 | [概念边界](../architecture/boundaries.md) | 可运行的世界、个体、回放和盲测 |
-| 仓库 | [正式许可 1.0](../../LICENSE)、[开发治理](../governance/repository-governance.md)与[主线保护](../../.github/rulesets/README.md) | 真实 PR 事件下的合并门禁验证 |
+| 系统 | [概念边界](../architecture/boundaries.md) · [架构与进度图](../architecture/architecture-map.html) | 可运行的世界、个体、回放和盲测 |
+| 仓库 | [正式许可 1.0](../../LICENSE)、[专题归属地图](../topics.md)、[开发治理](../governance/repository-governance.md)与[主线保护](../../.github/rulesets/README.md) | 真实 PR 事件下的合并门禁验证 |
 
 2026-12-24 建仓时，`86b656a` 修正共享门禁的初始化条件，`fa5fff0` 落实只读许可。[首次手动检查](https://github.com/laugh0608/RadishGenesis/actions/runs/51601652125)通过。当时已核对 `master` 为默认分支、关闭 squash、严格要求 `Candidate Quality`，`dev` 保留日常开发用途。后续操作以远端读回为准。
 

@@ -58,6 +58,10 @@ class PolicyTests(unittest.TestCase):
         policy.repository(files)
         for path, wrong in [("CLAUDE.md", "See AGENTS.md\n"),
                             ("docs/README.md", "[bad](missing-file.md)\n"),
+                            (policy.ARCH_MAP, "<html></html>\n"),
+                            (policy.ARCH_MAP, files[policy.ARCH_MAP].replace("../status/current.md", "../status/none.md")),
+                            (policy.ARCH_MAP, files[policy.ARCH_MAP].replace('"status": "待界定"', '"status": "未知"')),
+                            (policy.ARCH_MAP, files[policy.ARCH_MAP].replace('"up": ["first-universe"]', '"up": ["missing"]')),
                             (policy.RULESET, files[policy.RULESET].replace("Candidate Quality", "Repo Hygiene")),
                             (policy.RULESET, files[policy.RULESET].replace("refs/heads/master", "refs/heads/dev")),
                             (policy.WORKFLOW, files[policy.WORKFLOW].replace("always()", "success()"))]:
@@ -163,12 +167,24 @@ class GitTests(unittest.TestCase):
         for name in policy.REQUIRED:
             path = Path(name)
             path.parent.mkdir(parents=True, exist_ok=True)
-            if name.startswith(("scripts/", ".githooks/", ".radish-assets/", ".radish-size/")) or name in (policy.RULESET, policy.WORKFLOW, "CLAUDE.md"):
+            if name.startswith(("scripts/", ".githooks/", ".radish-assets/", ".radish-size/")) or name in (
+                policy.RULESET, policy.WORKFLOW, "CLAUDE.md"
+            ):
                 shutil.copy2(ROOT / name, path)
                 if name.endswith("/policy.tsv"):
                     lines = path.read_text(encoding="utf-8").splitlines()
                     normalized = [f"baseline\t{ZERO}" if line.startswith("baseline\t") else line for line in lines]
                     path.write_bytes(("\n".join(normalized) + "\n").encode())
+            elif name == policy.ARCH_MAP:
+                minimal = json.dumps({
+                    "reviewed": "2026-12-25",
+                    "phases": [{"id": "S0", "title": "Fixture", "status": "已落地"}],
+                    "states": {"已落地": "Fixture state"},
+                    "focus": ["root"],
+                    "nodes": [{"id": "root", "parent": None, "title": "Root", "stage": "S0", "status": "已落地",
+                               "note": "Fixture", "refs": {"当前进度": "../status/current.md"}}]
+                }, ensure_ascii=False)
+                path.write_bytes(f'<script id="map-data" type="application/json">{minimal}</script>\n'.encode())
             elif name.startswith("docs/") and path.name != "README.md":
                 path.write_bytes(b"---\nmaintenance: living\n---\n# Fixture\n")
             else:
