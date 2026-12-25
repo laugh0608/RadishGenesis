@@ -37,7 +37,7 @@ maintenance: living
 | 子专题与原来源 | 阶段与协同 | 核对与证据口径 |
 | --- | --- | --- |
 | [第一个宇宙 · 三角网格推导](research/first-universe.md) | S1；向连续性问题提供两种初态与全暗证明 | 纸面计算与反例；已区分亮点增长、原位补缺与有限网格吸收态，尚无仿真 |
-| [忒修斯之船与第一个「自己」](research/continuity.md) | S1（当前优先）；接续第一个宇宙的连续性空白 | 开放问题与三种误判反例；下一步在纸面比较内部反馈与外部重放的因果干预判据 |
+| [忒修斯之船与第一个「自己」](research/continuity.md) | S1（当前优先），承接三角网格的连续性问题 | 一比特回传与固定回放的纸面反例。以[外部痕迹](research/continuity.md#external-traces)检验边界，重叠、暂停和分支继承仍待界定 |
 | [起源札记 · 从一次推理到忒修斯之船](research/origins.md) | S0 背景参考（`authority: reference`） | 历史推导脉络与外部先例留档，不替代现行路线、协议或实现依据 |
 
 <a id="world-architecture"></a>
@@ -57,5 +57,5 @@ maintenance: living
 | --- | --- | --- |
 | [研究规范与证据等级](research/method.md) | S0 贯穿全周期；约束全部推导、运行与复核 | 规范已定；报告须逐条绑定证据类别，不以仓库检查或单个片段替代实验结果 |
 | [文档规范](STANDARDS.md) | S0；约束元数据、三入口分离与 A/B/C 同步 | 规范已定并由 `scripts/policy.py` 机械校验 `docs/` frontmatter 与链接 |
-| [协作流程](governance/agent-collaboration.md) | S0；连接根 `AGENTS.md`、规划层级与交接 | 规范已定；覆盖启动隔离、规划层级、架构图同步与交接证据口径 |
+| [协作流程](governance/agent-collaboration.md) | S0，连接根 `AGENTS.md`、规划层级与交接 | 规范覆盖启动隔离、[讨论留存与接续](governance/agent-collaboration.md#discussion)、规划层级、架构图同步与交接证据口径 |
 | [仓库治理](governance/repository-governance.md)与 [ADR 0001](adr/0001-branch-and-pr-governance.md)、[ADR 0002](adr/0002-bootstrap-baselines.md) | S0；连接本地钩子、共享门禁、PR CI 与 Ruleset | 本地检查与 10 项治理回归已通过；真实 PR 事件下的合并门禁仍待首次 PR 核验 |
