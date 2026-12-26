@@ -5,7 +5,7 @@ status: open
 
 # 当前进度
 
-**2026-12-25 · 研究定义阶段**
+**2026-12-26 · 研究定义阶段**
 
 <a id="continuity-next"></a>
 
@@ -33,6 +33,8 @@ status: open
 | G01 | 规则、配对对照、指标草案 | 独立枚举、预算、统计判据、预注册 |
 | 系统 | [概念边界](../architecture/boundaries.md) · [架构与进度图](../architecture/architecture-map.html) | 可运行的世界、个体、回放和盲测 |
 | 仓库 | [正式许可 1.0](../../LICENSE)、[专题归属地图](../topics.md)、[开发治理](../governance/repository-governance.md)与[主线保护](../../.github/rulesets/README.md) | 真实 PR 事件下的合并门禁验证 |
+
+讨论与非公开实验材料按[本地两仓约定](../governance/agent-collaboration.md#local-repos)分别留存。公开仓库不依赖本机材料，私下推导不自动改变正式证据等级。
 
 2026-12-24 建仓时，`86b656a` 修正共享门禁的初始化条件，`fa5fff0` 落实只读许可。[首次手动检查](https://github.com/laugh0608/RadishGenesis/actions/runs/51601652125)通过。当时已核对 `master` 为默认分支、关闭 squash、严格要求 `Candidate Quality`，`dev` 保留日常开发用途。后续操作以远端读回为准。
 

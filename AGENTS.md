@@ -14,7 +14,8 @@
 | 任务 | 优先读取 |
 | --- | --- |
 | 当前做什么、证据缺口与何时停 | [当前进度](docs/status/current.md) · [研究路线](docs/roadmap.md) |
-| 接着讨论、找回原话或保存灵感 | [讨论留存与接续](docs/governance/agent-collaboration.md#discussion) · 本机有 `private/README.md` 时按索引定位 |
+| 接着讨论、找回原话或保存灵感 | [讨论留存与接续](docs/governance/agent-collaboration.md#discussion) · 本机有 `RadishGenesisNotes/README.md` 时按索引定位 |
+| 留存非公开推导脚本与结果 | [本地两仓](docs/governance/agent-collaboration.md#local-repos) · 本机有 `RadishGenesisLab/README.md` 时按实验索引定位 |
 | 大专题边界与子专题唯一归属 | [专题归属地图](docs/topics.md) |
 | 主线全景、依赖与进度视图 | [架构与进度图](docs/architecture/architecture-map.html)（按[同步规则](docs/governance/agent-collaboration.md#architecture-map)维护） |
 | 为什么要构造庇护所、个体起源推导 | [庇护所](docs/research/shelter.md) · [第一个宇宙](docs/research/first-universe.md) · [忒修斯之船](docs/research/continuity.md) |
@@ -32,7 +33,7 @@
 - **开工先查脏工作区**：先看 `git status --short --branch`、暂存区与上游；区分未跟踪、未暂存、已暂存和他人工作，不用清理换取干净起点。
 - **生命周期冻结降级**：若[当前进度](docs/status/current.md)标注 `PAUSED`、`FROZEN` 或 `MAINTENANCE`，默认锁定只读，按本次明确范围恢复。
 - **两级方案确认**：审阅、解释、推导默认只读；目标清楚的低风险任务直接推进到验证；遇关键歧义或高风险边界，先完成独立只读查证，再一次性集中给出方案与待确认项。
-- **及时保存创世讨论**：本项目的连续研究对话，按[讨论留存与接续](docs/governance/agent-collaboration.md#discussion)逐轮更新本机私有索引与原话。先补上一轮可见答复，本轮结束前记下新问题、推导、反例和接续点。转题前先保存，不等收工或上下文压缩。仅此项可在讨论时默认写入 `private/`，明确只读、暂停记录或不留存时不写。正式文档按任务范围另行整理，禁止提交私聊。
+- **及时保存创世讨论**：本项目的连续研究对话，按[讨论留存与接续](docs/governance/agent-collaboration.md#discussion)逐轮更新本机私有索引与原话。先补上一轮可见答复，本轮结束前记下新问题、推导、反例和接续点。转题前先保存，不等收工或上下文压缩。仅此项可在讨论时默认写入 `RadishGenesisNotes/`，明确只读、暂停记录或不留存时不写。正式文档按任务范围另行整理，禁止提交私聊。
 - **带建议提问**：遇到无法确定、需要项目所有者决策的事项时，提出问题的同时须附带推荐方案或建议及简短理由。
 - **原子工作流包与防 AI 噪音**：未要求提交时只交付本地差异与验证结果；用户可在单次授权中覆盖整条「精确提交 → 推 `dev` → PR → 合入 `master` → 快进回流 `dev`」原子流，已覆盖动作不重复确认；默认不把 push、PR 或发布当成下一步建议。
 - **止损复盘**：连续两次相同失败时，先核对假设与证据，选能区分原因的下一步；不以重复空跑或改文档代替验证。

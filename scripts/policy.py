@@ -25,7 +25,7 @@ scripts/check_repo.py scripts/test_governance.py scripts/policy.py
 
 PRIVATE_DIRS = set("""
 .idea .vscode .claude .codex .venv __pycache__ .pytest_cache .cache
-private secrets tmp .tmp runs checkpoints weights trajectories wandb
+private radishgenesisnotes radishgenesislab secrets tmp .tmp runs checkpoints weights trajectories wandb
 build dist target node_modules artifacts output
 """.split())
 BLOCKED = set("""

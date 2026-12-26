@@ -28,7 +28,9 @@ class PolicyTests(unittest.TestCase):
             policy.message("Merge work\nGenerated with ChatGPT", merge=True)
 
     def test_restricted_paths_and_modes(self):
-        for name in ["runs/data.md", "lab/data/raw/x", ".env.dev", "private/a", "m.safetensors", "m.PT", "tmp/a"]:
+        for name in ["runs/data.md", "lab/data/raw/x", ".env.dev", "private/a",
+                     "RadishGenesisNotes/README.md", "radishgenesisnotes/notes.md",
+                     "RadishGenesisLab/results.csv", "radishgenesislab/check.py", "m.safetensors", "m.PT", "tmp/a"]:
             with self.subTest(name=name), self.assertRaises(ValueError):
                 policy.check_path(name, "100644", 8)
         policy.check_path(".env.example", "100644", 2)
@@ -119,6 +121,24 @@ class GitTests(unittest.TestCase):
         path.write_bytes(b"clean\n")
         with self.assertRaises(ValueError):
             check.snapshot()
+
+    def test_local_repositories_are_optional_and_private(self):
+        # Exercise the public rules only in the temporary fixture.
+        shutil.copy2(ROOT / ".gitignore", ".gitignore")
+        baseline = check.working_tree()
+        for directory in ("private", "RadishGenesisNotes", "RadishGenesisLab"):
+            with self.subTest(directory=directory):
+                sample = Path(directory, "sample.md")
+                sample.parent.mkdir()
+                sample.write_bytes(b"synthetic\n")
+                self.assertTrue(check.git("check-ignore", "--no-index", "--", str(sample)))
+                check.git("add", "--force", "--", str(sample))
+                with self.assertRaisesRegex(ValueError, "private or generated"):
+                    check.snapshot()
+                check.git("update-index", "--force-remove", "--", str(sample))
+                check.git("init", "-q", "-b", "dev", directory)
+                self.assertEqual(check.working_tree(), baseline)
+                self.assertFalse(check.git("ls-files", "--", directory))
 
     def test_intermediate_restricted_file(self):
         start = self.fixture()
