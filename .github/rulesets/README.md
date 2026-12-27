@@ -5,7 +5,7 @@
 ## 从空仓开始
 
 1. 复核仓库为 `laugh0608/RadishGenesis`、可见性、许可状态、现有规则和远端所有引用。若已有分支、标签或保护冲突，停止空仓流程，先审阅现有历史。空仓显示的默认名称可能为 `main`。
-2. 按[初始化决定](../../docs/adr/0002-bootstrap-baselines.md)在 `dev` 保留唯一根和后续初始化提交。两份共享策略须在后续提交写入真实根 ID。核对候选通过[本地检查](../../docs/governance/repository-governance.md)，首次推送前再次确认远端为空。
+2. 按[初始化决定](../../docs/adr/0002-bootstrap-baselines.md)在 `dev` 保留唯一根和后续初始化提交。资产与体量策略须在后续提交写入真实根 ID。后接入的目录策略保留接入前的提交 ID。核对候选通过[本地检查](../../docs/governance/repository-governance.md)，首次推送前再次确认远端为空。
 3. 仅在明确授权公开推送后，用 `RADISH_GENESIS_BOOTSTRAP=1 git push --atomic origin dev:refs/heads/master dev:refs/heads/dev` 从同一个已验证的 `dev` 顶端同时创建两条分支。钩子只允许这组创建请求，不能代替远端空仓核对。失败先读回，勿强推。
 4. 获取远端引用，建立 `dev` 对 `origin/dev` 的跟踪，核对两条分支 SHA 一致。经授权把 GitHub 默认分支设为 `master`，再次读回，更新本地 `origin/HEAD`。仅开启 merge 与 rebase，关闭 squash 和合并后自动删分支。
 5. 在默认分支已有工作流、Actions 可用后，手动运行 `PR Checks`。核对实际检查名恰为 `Candidate Quality`，来源为预期的 GitHub Actions，且对应预期提交。没有成功记录前不启用强制检查。

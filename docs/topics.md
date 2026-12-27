@@ -59,4 +59,4 @@ maintenance: living
 | [研究规范与证据等级](research/method.md) | S0 贯穿全周期；约束全部推导、运行与复核 | 规范已定；报告须逐条绑定证据类别，不以仓库检查或单个片段替代实验结果 |
 | [文档规范](STANDARDS.md) | S0；约束元数据、三入口分离与 A/B/C 同步 | 规范已定并由 `scripts/policy.py` 机械校验 `docs/` frontmatter 与链接 |
 | [协作流程](governance/agent-collaboration.md) | S0，连接根 `AGENTS.md`、规划层级与交接 | 规范覆盖启动隔离、[讨论留存与接续](governance/agent-collaboration.md#discussion)、[本地两仓分工](governance/agent-collaboration.md#local-repos)、规划层级、架构图同步与交接证据口径 |
-| [仓库治理](governance/repository-governance.md)与 [ADR 0001](adr/0001-branch-and-pr-governance.md)、[ADR 0002](adr/0002-bootstrap-baselines.md) | S0；连接本地钩子、共享门禁、PR CI 与 Ruleset | 本地检查与 11 项治理回归已通过，包含本地两仓隔离。真实 PR 事件下的合并门禁仍待首次 PR 核验 |
+| [仓库治理](governance/repository-governance.md)与 [ADR 0001](adr/0001-branch-and-pr-governance.md)、[ADR 0002](adr/0002-bootstrap-baselines.md) | S0，Git 钩子与 PR CI 执行资产、体量和目录检查，Ruleset 保护主线 | 离线回归覆盖私仓隔离、暂存路径与传入历史。真实 PR 事件下的合并门禁仍待首次 PR 核验 |

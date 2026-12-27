@@ -23,7 +23,7 @@ RadishGenesis 是一个研究智能起源的微型世界项目。我们希望能
 
 ## 在本地检查
 
-已获授权的开发副本需要 Git、POSIX shell 和 Python 3.9+ 标准库。首次检查无需联网、下载模型或安装依赖。
+已获授权的开发副本需要 Git、POSIX shell、Bash 和 Python 3.9+ 标准库。首次检查无需联网、下载模型或安装依赖。
 
 ```sh
 ./scripts/check-repo.sh

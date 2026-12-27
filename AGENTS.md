@@ -85,7 +85,7 @@
 - 串行任务直接在 `dev` 开发与验证，不自动建临时分支或 worktree；需要并行写入、独立审阅或隔离时用 `agent/<topic>`。
 - `master` 仅经 PR 晋级（允许 merge / rebase，禁 squash，阶段基线优先 merge commit），完成后先快进回流 `dev` 并核对祖先关系。
 - 授权提交时使用当前 Git 身份与 Conventional Commits 标题，不带 AI 署名；共享工作区按文件或 hunk 隔离并复核候选树。
-- 共享硬门禁 `.radish-assets/check.sh`（`.radish-assets/policy.tsv`）与 `.radish-size/check.sh`（`.radish-size/policy.tsv`）随 Git 钩子与 PR CI 生效；禁止靠压成超长单行规避体量上限。
+- Git 钩子与 PR CI 执行资产、体量和目录三项共享硬门禁。各自的 `check.sh` 与 `policy.tsv` 位于 `.radish-assets/`、`.radish-size/`、`.radish-layout/`。禁止靠压成超长单行规避体量上限。
 - 变更研究主线、子专题、依赖或证据等级时，同批更新[专题归属地图](docs/topics.md)与[架构与进度图](docs/architecture/architecture-map.html)，并按[协作流程](docs/governance/agent-collaboration.md#architecture-map)定期复核。
 
 ```sh

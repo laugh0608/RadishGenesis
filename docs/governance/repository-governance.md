@@ -19,16 +19,19 @@ maintenance: normative
 
 ## 本地检查
 
-需 Git、POSIX shell、Python 3.9+ 标准库。检查不请求网络、GPU 或模型。先检查 `git config --show-origin --get core.hooksPath`，确认无冲突并审核钩子后，在每个开发副本用 `git config --local core.hooksPath .githooks` 启用。克隆不能继承这项本地设置。若原来未设置，停用时仅撤销本地该键，否则恢复原值。
+需 Git、POSIX shell、Bash 和 Python 3.9+ 标准库。检查不请求网络、GPU 或模型。先检查 `git config --show-origin --get core.hooksPath`，确认无冲突并审核钩子后，在每个开发副本用 `git config --local core.hooksPath .githooks` 启用。克隆不能继承这项本地设置。若原来未设置，停用时仅撤销本地该键，否则恢复原值。
 
 | 入口 | 实际范围 |
 | --- | --- |
-| `./scripts/check-repo.sh` | 已跟踪文件当前内容及非忽略未跟踪文件，含首个提交前的工作树 |
+| `./scripts/check-repo.sh` | 先运行目录策略的 `--audit`，再检查已跟踪文件当前内容及非忽略未跟踪文件，含首个提交前的工作树 |
 | `./scripts/check-repo.sh --staged` | 索引内全部候选文件及模式，使用当前工作区的检查器。由 pre-commit 调用 |
 | `bash .radish-assets/check.sh --staged` / `--pre-push` / `--range` | Radish 家族共享二进制资产与禁止路径门禁，配置见 `.radish-assets/policy.tsv` |
 | `bash .radish-size/check.sh --staged` / `--pre-push` / `--range` | Radish 家族共享单文件体量四维门禁（含存量棘轮），配置见 `.radish-size/policy.tsv` |
+| `bash .radish-layout/check.sh --audit` / `--staged` / `--pre-push` / `--range` | 目录命名、嵌套仓、静态夹具与系统杂物检查，配置见[目录策略](../../.radish-layout/policy.tsv) |
 | `./scripts/check-repo.sh --range BASE_SHA HEAD_SHA` | 两个完整提交 ID 之间的 `base..head` 提交信息及逐提交文件，另验 head 结构 |
 | `python3 -B scripts/test_governance.py` | 独立临时 Git 样本、策略反例和聚合检查失败路径 |
+
+仓内保留 `layout-policy/v1` 的[检查脚本](../../.radish-layout/check.sh)，基线是接入前的提交。资产与体量仍沿用 [ADR 0002](../adr/0002-bootstrap-baselines.md) 的根基线。目录审计读取整个 Git 索引，并检查工作树顶层的嵌套仓。新增文件须暂存后才纳入路径检查。`pre-commit` 对三项策略分别执行 `--staged`，`pre-push` 将同一组引用交给各检查器核对传入提交。
 
 `commit-msg` 与历史检查共享标题约定。类型为 `feat fix docs research test ci build chore refactor perf revert style`，可加小写 scope 与破坏性标志。例 `docs: 解释初态分布`。实际多父合并允许平台或维护者的非空标题，仍拦截常见 AI 生成、联署标记。普通提交不因标题含 Merge 而豁免。
 
@@ -45,7 +48,7 @@ maintenance: normative
 ## PR 与 CI
 
 - PR 前获取最新基线，核对上游、差异、待提交内容和候选 SHA，运行上述本地检查及专题验证。分支更新后重查，不能沿用旧 SHA 的结论。
-- [PR Checks](../../.github/workflows/pr-check.yml) 监听目标为 `dev`、`master` 的 PR 和手动触发。权限为只读内容，不传递仓库秘密。PR 检查合并候选树，另对事件中的 base 与 head 检查传入历史。手动运行通过 `--history HEAD_SHA` 检查完整可达历史，并对两个共享门禁执行 `--range 0 HEAD_SHA`，覆盖各自基线之后的提交。晋级仍须核对真实 PR 事件的结果。
+- [PR Checks](../../.github/workflows/pr-check.yml) 监听目标为 `dev`、`master` 的 PR 和手动触发。权限为只读内容，不传递仓库秘密。PR 检查合并候选树，另对事件中的 base 与 head 检查传入历史。手动运行通过 `--history HEAD_SHA` 检查完整可达历史，并对三项共享门禁执行 `--range 0 HEAD_SHA`，覆盖各自基线之后的提交。晋级仍须核对真实 PR 事件的结果。
 - `Repo Hygiene` 承担仓库检查和治理回归。`Candidate Quality` 是唯一稳定的必需检查名，始终评估依赖，要求每项均成功。失败、取消、跳过和缺项不能当作通过。新增组件须同步依赖、回归和本页。
 - 合并前复核 PR 目标、最新 head SHA、基线、实际检查来源及结论、未解决讨论、合并方式和授权范围。涉及工作流或钩子时专门审查检查器自身。通过门禁不等于实验验收。
 

@@ -2,6 +2,8 @@
 .githooks/* text eol=lf
 /.radish-assets/* text eol=lf
 /.radish-size/* text eol=lf
+/.radish-layout/check.sh text eol=lf
+/.radish-layout/policy.tsv text eol=lf
 *.sh text eol=lf
 *.py text eol=lf
 *.md text eol=lf

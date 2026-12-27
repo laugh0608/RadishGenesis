@@ -37,8 +37,9 @@ class PolicyTests(unittest.TestCase):
         for mode in ["120000", "160000"]:
             with self.assertRaises(ValueError):
                 policy.check_path("a", mode, 2)
-        with self.assertRaises(ValueError):
-            policy.check_path(".githooks/pre-push", "100644", 2)
+        for name in (".githooks/pre-push", ".radish-layout/check.sh"):
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                policy.check_path(name, "100644", 2)
 
     def test_text_and_size(self):
         for raw in [b"\xef\xbb\xbfhi\n", b"x\r\n", b"no LF", b"x \n", b"\0\n", b"\xff\n",
@@ -66,6 +67,8 @@ class PolicyTests(unittest.TestCase):
                             (policy.ARCH_MAP, files[policy.ARCH_MAP].replace('"up": ["first-universe"]', '"up": ["missing"]')),
                             (policy.RULESET, files[policy.RULESET].replace("Candidate Quality", "Repo Hygiene")),
                             (policy.RULESET, files[policy.RULESET].replace("refs/heads/master", "refs/heads/dev")),
+                            (policy.WORKFLOW, files[policy.WORKFLOW].replace("$RADISH_LAYOUT_BASE", "")),
+                            (policy.WORKFLOW, files[policy.WORKFLOW].replace(".radish-layout/check.sh --range 0", "")),
                             (policy.WORKFLOW, files[policy.WORKFLOW].replace("always()", "success()"))]:
             with self.subTest(path=path), self.assertRaises(ValueError):
                 policy.repository({**files, path: wrong})
@@ -182,12 +185,12 @@ class GitTests(unittest.TestCase):
         with patch.object(policy, "repository"):
             send(f"{check.DEV} {child} {check.DEV} {root}")
 
-    def test_offline_hook_sequence(self):
+    def stage_hook_fixture(self):
         # Use a throwaway tree with synthetic documents. Never contact a remote.
         for name in policy.REQUIRED:
             path = Path(name)
             path.parent.mkdir(parents=True, exist_ok=True)
-            if name.startswith(("scripts/", ".githooks/", ".radish-assets/", ".radish-size/")) or name in (
+            if name.startswith(("scripts/", ".githooks/", ".radish-assets/", ".radish-size/", ".radish-layout/")) or name in (
                 policy.RULESET, policy.WORKFLOW, "CLAUDE.md"
             ):
                 shutil.copy2(ROOT / name, path)
@@ -210,6 +213,41 @@ class GitTests(unittest.TestCase):
             else:
                 path.write_bytes(b"Fixture\n")
         check.git("add", "--force", "--all", ".")
+
+    def record_baselines(self, root):
+        for name in (".radish-assets/policy.tsv", ".radish-size/policy.tsv", ".radish-layout/policy.tsv"):
+            path = Path(name)
+            path.write_bytes(path.read_bytes().replace(ZERO.encode(), root.encode()))
+            check.git("add", name)
+        return self.fixture("chore(governance): record policy baselines", root)
+
+    def test_layout_gates(self):
+        self.stage_hook_fixture()
+        base = self.record_baselines(self.fixture())
+        check.git("update-ref", check.DEV, base)
+        sample = Path("tools/t0/example.md")
+        sample.parent.mkdir(parents=True)
+        sample.write_bytes(b"synthetic\n")
+        check.git("add", str(sample))
+        for command in ("scripts/check-repo.sh", ".githooks/pre-commit"):
+            with self.subTest(command=command):
+                run = subprocess.run([command], text=True, capture_output=True)
+                self.assertNotEqual(run.returncode, 0)
+                self.assertIn("[stage-or-probe-code-dir]", run.stderr)
+
+        # A clean tip must not conceal a layout violation on the second ref.
+        middle = self.fixture(parent=base)
+        check.git("update-index", "--force-remove", "--", str(sample))
+        tip = self.fixture(parent=middle)
+        self.assertEqual(check.snapshot(base), check.snapshot(tip))
+        refs = f"{check.DEV} {base} {check.DEV} {ZERO}\nrefs/heads/topic {tip} refs/heads/topic {base}\n"
+        run = subprocess.run([".githooks/pre-push", "origin", check.ORIGIN], input=refs,
+                             text=True, capture_output=True)
+        self.assertNotEqual(run.returncode, 0)
+        self.assertIn("[stage-or-probe-code-dir]", run.stderr)
+
+    def test_offline_hook_sequence(self):
+        self.stage_hook_fixture()
         subprocess.run([".githooks/pre-commit"], check=True, capture_output=True)
         Path("msg").write_bytes(b"chore: bootstrap test\n")
         subprocess.run([".githooks/commit-msg", "msg"], check=True, capture_output=True)
@@ -221,11 +259,7 @@ class GitTests(unittest.TestCase):
             run = subprocess.run(hook, input=data, text=True, capture_output=True)
             self.assertNotEqual(run.returncode, 0)
             self.assertIn("root baseline", run.stderr)
-        for policy_file in (".radish-assets/policy.tsv", ".radish-size/policy.tsv"):
-            content = Path(policy_file).read_text(encoding="utf-8").replace(ZERO, root)
-            Path(policy_file).write_bytes(content.encode())
-        check.git("add", ".radish-assets/policy.tsv", ".radish-size/policy.tsv")
-        child = self.fixture("chore(governance): record policy baselines", root)
+        child = self.record_baselines(root)
         tip = self.fixture("docs: finalize launch", child)
         check.git("update-ref", check.DEV, tip)
         data = data.replace(root, tip)

@@ -234,7 +234,7 @@ footer p {max-width: 920px; margin: 6px 0}
 <!-- 节点归属、前置依赖、证据状态与最近复核日期在此维护。refs 路径相对于本 HTML。 -->
 <script id="map-data" type="application/json">
 {
-  "reviewed": "2026-12-25",
+  "reviewed": "2026-12-27",
   "phases": [
     {"id": "S0", "title": "研究定义与治理", "status": "已落地"},
     {"id": "S1", "title": "纸面推导与反例", "status": "纸面推导"},
@@ -311,7 +311,7 @@ footer p {max-width: 920px; margin: 6px 0}
       "title": "研究方法与仓库治理",
       "stage": "S0",
       "status": "已落地",
-      "note": "维护五级证据规范、文档元数据标准、分支/PR 治理、双共享门禁与回归测试；远端真实 PR 合并门禁待首次 PR 核验。",
+      "note": "维护五级证据规范、文档元数据标准、分支保护和资产、体量、目录三项共享门禁。远端合并门禁待首次真实 PR 核验。",
       "refs": {
         "专题归属": "../topics.md#method-governance",
         "协作约定": "../../AGENTS.md"
@@ -485,15 +485,16 @@ footer p {max-width: 920px; margin: 6px 0}
     {
       "id": "repo-gates",
       "parent": "method-governance",
-      "title": "分支保护与双共享门禁",
+      "title": "分支保护与共享门禁",
       "stage": "S0",
       "status": "已落地",
-      "note": "dev/master 双线治理、ADR 0001/0002、.githooks、.radish-assets 与 .radish-size 共享脚本、PR CI 与 10+ 项离线治理回归均已就绪。",
+      "note": "本地钩子和 PR 工作流使用 .radish-assets、.radish-size 和 .radish-layout。目录检查覆盖暂存路径与传入历史，离线回归验证中间提交的违规也会被拦截。",
       "refs": {
         "仓库治理": "../governance/repository-governance.md",
         "主线保护": "../../.github/rulesets/README.md",
         "PR 工作流": "../../.github/workflows/pr-check.yml",
         "治理策略脚本": "../../scripts/policy.py",
+        "目录策略": "../../.radish-layout/policy.tsv",
         "ADR 0001": "../adr/0001-branch-and-pr-governance.md",
         "ADR 0002": "../adr/0002-bootstrap-baselines.md"
       }

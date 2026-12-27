@@ -5,7 +5,7 @@ status: open
 
 # 当前进度
 
-**2026-12-26 · 研究定义阶段**
+**2026-12-27 · 研究定义阶段**
 
 <a id="continuity-next"></a>
 
@@ -40,7 +40,7 @@ status: open
 | 生存目标 | [条件推导与反例](../research/shelter.md) | 从给定目标到真实学习过程的证据 |
 | G01 | 规则、配对对照、指标草案 | 独立枚举、预算、统计判据、预注册 |
 | 系统 | [概念边界](../architecture/boundaries.md) · [架构与进度图](../architecture/architecture-map.html) | 可运行的世界、个体、回放和盲测 |
-| 仓库 | [正式许可 1.0](../../LICENSE)、[专题归属地图](../topics.md)、[开发治理](../governance/repository-governance.md)与[主线保护](../../.github/rulesets/README.md) | 真实 PR 事件下的合并门禁验证 |
+| 仓库 | [正式许可 1.0](../../LICENSE)、[专题归属地图](../topics.md)、[资产、体量与目录门禁](../governance/repository-governance.md)及[主线保护](../../.github/rulesets/README.md)。离线回归验证了钩子能拦截先加入、后删除的违规路径 | 真实 PR 事件下的合并门禁验证 |
 
 讨论与非公开实验材料按[本地两仓约定](../governance/agent-collaboration.md#local-repos)分别留存。公开仓库不依赖本机材料，私下推导不自动改变正式证据等级。
 
