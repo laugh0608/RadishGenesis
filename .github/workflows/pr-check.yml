@@ -44,6 +44,9 @@ jobs:
           RADISH_LAYOUT_BASE: ${{ github.event.pull_request.base.sha }}
           RADISH_LAYOUT_HEAD: ${{ github.event.pull_request.head.sha }}
         run: bash .radish-layout/check.sh --range "$RADISH_LAYOUT_BASE" "$RADISH_LAYOUT_HEAD"
+      - name: Audit repository layout policy
+        shell: bash
+        run: bash .radish-layout/check.sh --audit
       - name: Validate the candidate tree
         run: ./scripts/check-repo.sh
       - name: Inspect every incoming commit
