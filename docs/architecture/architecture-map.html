@@ -226,7 +226,7 @@ footer p {max-width: 920px; margin: 6px 0}
   </div>
   <noscript>打开交互树需要浏览器启用 JavaScript。<a href="../topics.md">研究专题归属地图</a>提供同一套主线与依据入口。</noscript>
   <footer><details open><summary>证据口径与同步规则</summary>
-    <p>树枝表示专题归属，详情中的上下游连接直接依赖的研究前置或治理约束。“已落地”仅用于已通过仓库检查与治理回归的工程基线，不代表研究假设已获实证；当前尚无模拟器、训练个体或实验结果。</p>
+    <p>树枝表示专题归属，详情中的上下游连接直接依赖的研究前置或治理约束。“已落地”仅用于已通过仓库检查与治理回归的工程基线，不代表研究假设已获实证；本仓未提供模拟器、训练个体或正式实验结果。</p>
     <p>节点归属以<a href="../topics.md">专题归属地图</a>为准，阶段停止线以<a href="../roadmap.md">研究路线</a>为准，近期重点以<a href="../status/current.md">当前进度</a>为准。变更同批更新并按<a href="../governance/agent-collaboration.md#architecture-map">协作流程</a>定期复核。</p>
     <div class="legend" id="legend"></div>
   </details></footer>
@@ -234,7 +234,7 @@ footer p {max-width: 920px; margin: 6px 0}
 <!-- 节点归属、前置依赖、证据状态与最近复核日期在此维护。refs 路径相对于本 HTML。 -->
 <script id="map-data" type="application/json">
 {
-  "reviewed": "2026-12-27",
+  "reviewed": "2027-01-02",
   "phases": [
     {"id": "S0", "title": "研究定义与治理", "status": "已落地"},
     {"id": "S1", "title": "纸面推导与反例", "status": "纸面推导"},
@@ -250,7 +250,7 @@ footer p {max-width: 920px; margin: 6px 0}
     "规划中": "路线图已登记问题与停止线，尚未启动协议冻结或代码实现",
     "参考留档": "历史讨论与外部文献脉络留档，不替代现行规范或实现依据"
   },
-  "focus": ["interdependence", "g01-stones"],
+  "focus": ["mutual-repair"],
   "nodes": [
     {
       "id": "root",
@@ -258,7 +258,7 @@ footer p {max-width: 920px; margin: 6px 0}
       "title": "RadishGenesis",
       "stage": "S0 / S1",
       "status": "待界定",
-      "note": "研究智能起源的微型世界项目。当前从个体连续性追问共享关系如何维持，保留 G01 诊断表复核。庇护所、三角网格和共同维持均为纸面推导，尚无模拟器与运行结果。",
+      "note": "当前追问两个三角面能否互修。对齐同一原面沿两条边出生后的提议，区分能否获得反补票和有无余款。G01 的 24 项诊断表另行保留。",
       "refs": {
         "当前进度": "../status/current.md",
         "研究路线": "../roadmap.md",
@@ -285,7 +285,7 @@ footer p {max-width: 920px; margin: 6px 0}
       "title": "无预设个体的起源与连续性",
       "stage": "S1 / S3",
       "status": "待界定",
-      "note": "撤除预置身体、记忆、动作与生存目标，仅保留局部相互作用，追问结构自我维持、个体边界与“自己”的连续继承判据。",
+      "note": "从局部补缺追到两面互修。保留原位、自身修复、换面接续和断后重建需要不同证据。个体边界与继承判据仍待界定。",
       "up": ["method-governance"],
       "refs": {
         "专题归属": "../topics.md#individual-origins",
@@ -389,7 +389,8 @@ footer p {max-width: 920px; margin: 6px 0}
       "refs": {
         "连续性问题": "../research/continuity.md",
         "一比特回传": "../research/continuity.md#feedback",
-        "外部痕迹": "../research/continuity.md#external-traces"
+        "外部痕迹": "../research/continuity.md#external-traces",
+        "回传对照": "../research/continuity.md#trace-return"
       }
     },
     {
@@ -405,7 +406,23 @@ footer p {max-width: 920px; margin: 6px 0}
         "竞争与互利": "../research/interdependence.md#scarcity",
         "互补依赖": "../research/interdependence.md#dependence",
         "连接恢复": "../research/interdependence.md#connection",
-        "下一步安排": "../status/current.md#continuity-next"
+        "内部协调": "../research/interdependence.md#coordination"
+      }
+    },
+    {
+      "id": "mutual-repair",
+      "parent": "individual-origins",
+      "title": "两面互修与有限额度",
+      "stage": "S1",
+      "status": "待界定",
+      "note": "谁补回了共边缺口？固定出生前的排列，对齐 648 种面票。区分搭档、放行和选面变化，追到首伤与反补时的余款。全图付款概率仅供观察者核对。六邻可辨性和多轮延续仍待检验。",
+      "up": ["first-universe", "interdependence", "world-boundary"],
+      "refs": {
+        "自修与反补": "../research/mutual-repair.md",
+        "面票与六邻": "../research/mutual-repair.md#tickets",
+        "出生与反补判据": "../research/mutual-repair.md#birth",
+        "付款差的对照": "../research/mutual-repair.md#spending",
+        "接下来的事项": "../status/current.md#continuity-next"
       }
     },
     {
@@ -473,7 +490,7 @@ footer p {max-width: 920px; margin: 6px 0}
       "title": "文档规范与协作流程",
       "stage": "S0",
       "status": "已落地",
-      "note": "协作流程约定讨论接续、规划层级、A/B/C 同步与定期复核。本地私仓位于 ../Private/RadishGenesisNotes 与 ../Private/RadishGenesisLab，与主仓物理隔离。公开检查独立运行。",
+      "note": "项目生命周期由当前进度中的 projectLifecycle 声明，与单篇文档的维护属性分开。按 A/B/C 级别同步并定期复核。讨论与实验材料分仓隔离，公开检查独立运行。",
       "refs": {
         "文档规范": "../STANDARDS.md",
         "协作流程": "../governance/agent-collaboration.md",
@@ -488,7 +505,7 @@ footer p {max-width: 920px; margin: 6px 0}
       "title": "分支保护与共享门禁",
       "stage": "S0",
       "status": "已落地",
-      "note": "本地钩子和 PR 工作流使用 .radish-assets、.radish-size 和 .radish-layout。目录检查覆盖暂存路径与传入历史，离线回归验证中间提交的违规也会被拦截。",
+      "note": "本地钩子和工作流核对资产、体量与目录。PR 与手动运行都单独审计目录。离线回归覆盖传入历史的中间提交，真实 PR 门禁仍待核验。",
       "refs": {
         "仓库治理": "../governance/repository-governance.md",
         "主线保护": "../../.github/rulesets/README.md",

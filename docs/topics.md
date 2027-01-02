@@ -39,6 +39,7 @@ maintenance: living
 | [第一个宇宙 · 三角网格推导](research/first-universe.md) | S1；向连续性问题提供两种初态与全暗证明 | 纸面计算与反例；已区分亮点增长、原位补缺与有限网格吸收态，尚无仿真 |
 | [忒修斯之船与第一个「自己」](research/continuity.md) | S1，承接三角网格的连续性问题 | 一比特回传与固定回放的纸面反例。以[外部痕迹](research/continuity.md#external-traces)检验边界，重叠、暂停和分支继承仍待界定 |
 | [从共享到共同维持](research/interdependence.md) | S1，从回传载体延伸到共享回路与组织边界 | 分开原网格、单粒子和双色信号的条件推导。互利、依赖、连接恢复各有反例，尚无自然形成或主动协调的证据 |
+| [两面互修与有限额度](research/mutual-repair.md) | S1，承接共同维持与三角网格，受观察者信息边界约束 | 逐面辨认修复来源，分开出生、反补机会与余款。局部可辨性和多轮互修仍待检验 |
 | [起源札记 · 从一次推理到忒修斯之船](research/origins.md) | S0 背景参考（`authority: reference`） | 历史推导脉络与外部先例留档，不替代现行路线、协议或实现依据 |
 
 <a id="world-architecture"></a>
@@ -47,7 +48,9 @@ maintenance: living
 
 | 子专题与原来源 | 阶段与协同 | 核对与证据口径 |
 | --- | --- | --- |
-| [世界、个体与观察者的边界](architecture/boundaries.md) | S0–S3；约束 G01、副本测试与未来模拟器实现 | 逻辑分工与四类未来验收例已写明；尚无代码、进程或可执行世界 |
+| [世界、个体与观察者的边界](architecture/boundaries.md) | S0–S3；约束 G01、副本测试与未来模拟器实现 | 逻辑分工与四类未来验收例已写明；本仓尚无对应实现 |
+| [微型世界与参照策略](roadmap.md#何时讨论模型) | S2–S3，依赖信息隔离与 G01 的可辨别性 | 规划中，语言、模型和运行时均未冻结 |
+| [只读观察者与副本回放](architecture/boundaries.md#未来实现的验收例) | S3，依赖世界状态与信息边界 | 规划中，须验证副本隔离以及关闭观察者后原局不变 |
 | [架构与进度图](architecture/architecture-map.html) | S0 贯穿全周期；从路线、本页与当前进度派生 | 单文件离线视图，随变更同步并定期复核；以结构检查核对节点与依据链接 |
 
 <a id="method-governance"></a>
@@ -57,6 +60,6 @@ maintenance: living
 | 子专题与原来源 | 阶段与协同 | 核对与证据口径 |
 | --- | --- | --- |
 | [研究规范与证据等级](research/method.md) | S0 贯穿全周期；约束全部推导、运行与复核 | 规范已定；报告须逐条绑定证据类别，不以仓库检查或单个片段替代实验结果 |
-| [文档规范](STANDARDS.md) | S0；约束元数据、三入口分离与 A/B/C 同步 | 规范已定并由 `scripts/policy.py` 机械校验 `docs/` frontmatter 与链接 |
+| [文档规范](STANDARDS.md) | S0；约束元数据、三入口分离与 A/B/C 同步 | 由 `scripts/policy.py` 校验文档头、当前进度中的项目生命周期与本地文件链接 |
 | [协作流程](governance/agent-collaboration.md) | S0，连接根 `AGENTS.md`、规划层级与交接 | 规范覆盖启动隔离、[讨论留存与接续](governance/agent-collaboration.md#discussion)、[本地两仓分工](governance/agent-collaboration.md#local-repos)、规划层级、架构图同步与交接证据口径 |
 | [仓库治理](governance/repository-governance.md)与 [ADR 0001](adr/0001-branch-and-pr-governance.md)、[ADR 0002](adr/0002-bootstrap-baselines.md) | S0，Git 钩子与 PR CI 执行资产、体量和目录检查，Ruleset 保护主线 | 离线回归覆盖私仓隔离、暂存路径与传入历史。真实 PR 事件下的合并门禁仍待首次 PR 核验 |
