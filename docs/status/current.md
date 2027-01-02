@@ -1,6 +1,7 @@
 ---
 maintenance: living
 status: open
+projectLifecycle: active
 ---
 
 # 当前进度

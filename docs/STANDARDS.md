@@ -35,6 +35,8 @@ maintenance: normative
 | `status` | 计划可填 `open`、`partial`、`done`、`blocked`、`closed`（只写受控词） |
 | `statusNote` | 单行非空说明。状态为 `partial` 或 `blocked` 时必填 |
 | `authority` | 外部或纯参考材料用 `reference`，不自动成为开发或研究依据 |
+| `projectLifecycle` | 仅状态主文档（`current.md`）使用，与文档级 `maintenance` 正交：`active`（持续迭代）、`maintenance`（观察维护，非只读、不停止迭代）、`paused`（外部阻塞暂缓，非只读）、`frozen`（唯一整仓只读归档态）；不得由 AI 自行切换，须由萝卜SAMA当次明确决定 |
+| `lifecycleNote` | 单行非空说明；`projectLifecycle` 为 `paused` 或 `frozen` 时必填，存在时须同时声明 `projectLifecycle` |
 
 文档维护属性只描述如何更新。实验是否已运行、是否复现须在正文列证据。`status: done` 也可能对应一个被反例否定的猜想。目录级参考或归档分区（如 `reference/`、`archive/`、`deprecated/`）优先于单文件字段；外来材料升级为正式规范前须按本规范改写后再移出，禁止仅删除 `authority` 假提级。
 

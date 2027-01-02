@@ -114,12 +114,19 @@ def frontmatter(name, body):
         key, colon, value = line.partition(": ")
         require(colon and value.strip() and key not in fields, f"{name}: malformed or duplicate field")
         fields[key] = value.strip()
-    require(fields.keys() <= {"maintenance", "status", "statusNote", "authority"}, f"{name}: unknown field")
+    require(
+        fields.keys() <= {"maintenance", "status", "statusNote", "authority", "projectLifecycle", "lifecycleNote"},
+        f"{name}: unknown field",
+    )
     require(fields.get("maintenance") in {"frozen", "living", "normative"}, f"{name}: invalid maintenance")
     require(fields.get("authority") in {None, "reference"}, f"{name}: invalid authority")
     state = fields.get("status")
     require(state in {None, "open", "partial", "done", "blocked", "closed"}, f"{name}: invalid status")
     require(state not in {"partial", "blocked"} or "statusNote" in fields, f"{name}: missing statusNote")
+    lifecycle = fields.get("projectLifecycle")
+    require(lifecycle in {None, "active", "maintenance", "paused", "frozen"}, f"{name}: invalid projectLifecycle")
+    require(lifecycle not in {"paused", "frozen"} or "lifecycleNote" in fields, f"{name}: missing lifecycleNote")
+    require("lifecycleNote" not in fields or "projectLifecycle" in fields, f"{name}: lifecycleNote requires projectLifecycle")
 
 
 def ruleset(data):
