@@ -28,15 +28,18 @@ class PolicyTests(unittest.TestCase):
             policy.message("Merge work\nGenerated with ChatGPT", merge=True)
 
     def test_restricted_paths_and_modes(self):
-        for name in ["runs/data.md", "lab/data/raw/x", ".env.dev", "private/a", "m.safetensors", "m.PT", "tmp/a"]:
+        for name in ["runs/data.md", "lab/data/raw/x", ".env.dev", "private/a",
+                     "RadishGenesisNotes/README.md", "radishgenesisnotes/notes.md",
+                     "RadishGenesisLab/results.csv", "radishgenesislab/check.py", "m.safetensors", "m.PT", "tmp/a"]:
             with self.subTest(name=name), self.assertRaises(ValueError):
                 policy.check_path(name, "100644", 8)
         policy.check_path(".env.example", "100644", 2)
         for mode in ["120000", "160000"]:
             with self.assertRaises(ValueError):
                 policy.check_path("a", mode, 2)
-        with self.assertRaises(ValueError):
-            policy.check_path(".githooks/pre-push", "100644", 2)
+        for name in (".githooks/pre-push", ".radish-layout/check.sh"):
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                policy.check_path(name, "100644", 2)
 
     def test_text_and_size(self):
         for raw in [b"\xef\xbb\xbfhi\n", b"x\r\n", b"no LF", b"x \n", b"\0\n", b"\xff\n",
@@ -58,8 +61,14 @@ class PolicyTests(unittest.TestCase):
         policy.repository(files)
         for path, wrong in [("CLAUDE.md", "See AGENTS.md\n"),
                             ("docs/README.md", "[bad](missing-file.md)\n"),
+                            (policy.ARCH_MAP, "<html></html>\n"),
+                            (policy.ARCH_MAP, files[policy.ARCH_MAP].replace("../status/current.md", "../status/none.md")),
+                            (policy.ARCH_MAP, files[policy.ARCH_MAP].replace('"status": "待界定"', '"status": "未知"')),
+                            (policy.ARCH_MAP, files[policy.ARCH_MAP].replace('"up": ["first-universe"]', '"up": ["missing"]')),
                             (policy.RULESET, files[policy.RULESET].replace("Candidate Quality", "Repo Hygiene")),
                             (policy.RULESET, files[policy.RULESET].replace("refs/heads/master", "refs/heads/dev")),
+                            (policy.WORKFLOW, files[policy.WORKFLOW].replace("$RADISH_LAYOUT_BASE", "")),
+                            (policy.WORKFLOW, files[policy.WORKFLOW].replace(".radish-layout/check.sh --range 0", "")),
                             (policy.WORKFLOW, files[policy.WORKFLOW].replace("always()", "success()"))]:
             with self.subTest(path=path), self.assertRaises(ValueError):
                 policy.repository({**files, path: wrong})
@@ -116,6 +125,24 @@ class GitTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             check.snapshot()
 
+    def test_local_repositories_are_optional_and_private(self):
+        # Exercise the public rules only in the temporary fixture.
+        shutil.copy2(ROOT / ".gitignore", ".gitignore")
+        baseline = check.working_tree()
+        for directory in ("private", "RadishGenesisNotes", "RadishGenesisLab"):
+            with self.subTest(directory=directory):
+                sample = Path(directory, "sample.md")
+                sample.parent.mkdir()
+                sample.write_bytes(b"synthetic\n")
+                self.assertTrue(check.git("check-ignore", "--no-index", "--", str(sample)))
+                check.git("add", "--force", "--", str(sample))
+                with self.assertRaisesRegex(ValueError, "private or generated"):
+                    check.snapshot()
+                check.git("update-index", "--force-remove", "--", str(sample))
+                check.git("init", "-q", "-b", "dev", directory)
+                self.assertEqual(check.working_tree(), baseline)
+                self.assertFalse(check.git("ls-files", "--", directory))
+
     def test_intermediate_restricted_file(self):
         start = self.fixture()
         Path("model.pt").write_bytes(b"synthetic\n")
@@ -158,22 +185,69 @@ class GitTests(unittest.TestCase):
         with patch.object(policy, "repository"):
             send(f"{check.DEV} {child} {check.DEV} {root}")
 
-    def test_offline_hook_sequence(self):
+    def stage_hook_fixture(self):
         # Use a throwaway tree with synthetic documents. Never contact a remote.
         for name in policy.REQUIRED:
             path = Path(name)
             path.parent.mkdir(parents=True, exist_ok=True)
-            if name.startswith(("scripts/", ".githooks/", ".radish-assets/", ".radish-size/")) or name in (policy.RULESET, policy.WORKFLOW, "CLAUDE.md"):
+            if name.startswith(("scripts/", ".githooks/", ".radish-assets/", ".radish-size/", ".radish-layout/")) or name in (
+                policy.RULESET, policy.WORKFLOW, "CLAUDE.md"
+            ):
                 shutil.copy2(ROOT / name, path)
                 if name.endswith("/policy.tsv"):
                     lines = path.read_text(encoding="utf-8").splitlines()
                     normalized = [f"baseline\t{ZERO}" if line.startswith("baseline\t") else line for line in lines]
                     path.write_bytes(("\n".join(normalized) + "\n").encode())
+            elif name == policy.ARCH_MAP:
+                minimal = json.dumps({
+                    "reviewed": "2026-12-25",
+                    "phases": [{"id": "S0", "title": "Fixture", "status": "已落地"}],
+                    "states": {"已落地": "Fixture state"},
+                    "focus": ["root"],
+                    "nodes": [{"id": "root", "parent": None, "title": "Root", "stage": "S0", "status": "已落地",
+                               "note": "Fixture", "refs": {"当前进度": "../status/current.md"}}]
+                }, ensure_ascii=False)
+                path.write_bytes(f'<script id="map-data" type="application/json">{minimal}</script>\n'.encode())
             elif name.startswith("docs/") and path.name != "README.md":
                 path.write_bytes(b"---\nmaintenance: living\n---\n# Fixture\n")
             else:
                 path.write_bytes(b"Fixture\n")
         check.git("add", "--force", "--all", ".")
+
+    def record_baselines(self, root):
+        for name in (".radish-assets/policy.tsv", ".radish-size/policy.tsv", ".radish-layout/policy.tsv"):
+            path = Path(name)
+            path.write_bytes(path.read_bytes().replace(ZERO.encode(), root.encode()))
+            check.git("add", name)
+        return self.fixture("chore(governance): record policy baselines", root)
+
+    def test_layout_gates(self):
+        self.stage_hook_fixture()
+        base = self.record_baselines(self.fixture())
+        check.git("update-ref", check.DEV, base)
+        sample = Path("tools/t0/example.md")
+        sample.parent.mkdir(parents=True)
+        sample.write_bytes(b"synthetic\n")
+        check.git("add", str(sample))
+        for command in ("scripts/check-repo.sh", ".githooks/pre-commit"):
+            with self.subTest(command=command):
+                run = subprocess.run([command], text=True, capture_output=True)
+                self.assertNotEqual(run.returncode, 0)
+                self.assertIn("[stage-or-probe-code-dir]", run.stderr)
+
+        # A clean tip must not conceal a layout violation on the second ref.
+        middle = self.fixture(parent=base)
+        check.git("update-index", "--force-remove", "--", str(sample))
+        tip = self.fixture(parent=middle)
+        self.assertEqual(check.snapshot(base), check.snapshot(tip))
+        refs = f"{check.DEV} {base} {check.DEV} {ZERO}\nrefs/heads/topic {tip} refs/heads/topic {base}\n"
+        run = subprocess.run([".githooks/pre-push", "origin", check.ORIGIN], input=refs,
+                             text=True, capture_output=True)
+        self.assertNotEqual(run.returncode, 0)
+        self.assertIn("[stage-or-probe-code-dir]", run.stderr)
+
+    def test_offline_hook_sequence(self):
+        self.stage_hook_fixture()
         subprocess.run([".githooks/pre-commit"], check=True, capture_output=True)
         Path("msg").write_bytes(b"chore: bootstrap test\n")
         subprocess.run([".githooks/commit-msg", "msg"], check=True, capture_output=True)
@@ -185,11 +259,7 @@ class GitTests(unittest.TestCase):
             run = subprocess.run(hook, input=data, text=True, capture_output=True)
             self.assertNotEqual(run.returncode, 0)
             self.assertIn("root baseline", run.stderr)
-        for policy_file in (".radish-assets/policy.tsv", ".radish-size/policy.tsv"):
-            content = Path(policy_file).read_text(encoding="utf-8").replace(ZERO, root)
-            Path(policy_file).write_bytes(content.encode())
-        check.git("add", ".radish-assets/policy.tsv", ".radish-size/policy.tsv")
-        child = self.fixture("chore(governance): record policy baselines", root)
+        child = self.record_baselines(root)
         tip = self.fixture("docs: finalize launch", child)
         check.git("update-ref", check.DEV, tip)
         data = data.replace(root, tip)

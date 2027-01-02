@@ -1,0 +1,810 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>RadishGenesis · 架构与进度图</title>
+<style>
+:root {
+  --ink: #172d26; --muted: #52665d; --line: #cfd9cf; --light: #f6f8f3;
+  --deep: #193a30; --focus: #08778a;
+  --sans: "Inter", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+* {box-sizing: border-box}
+body {margin: 0; background: var(--light); color: var(--ink); font: 14px/1.55 var(--sans)}
+button,input,select {font: inherit; color: inherit}
+button,select,summary {cursor: pointer}
+button {border: 0; background: none}
+button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible,
+[tabindex]:focus-visible, summary:focus-visible {outline: 3px solid var(--focus); outline-offset: 2px}
+a {color: #305a47; text-decoration-color: #b4c4b8; text-underline-offset: 3px}
+.frame {max-width: 1760px; margin: 0 auto; padding: 0 clamp(16px, 3.3vw, 60px)}
+header {background: #fbfcf8; border-bottom: 1px solid var(--line)}
+.mast {height: 58px; display: flex; align-items: center; gap: 12px}
+.brand {font-size: 20px; font-weight: 750; letter-spacing: -.7px}
+.mark {width: 29px; height: 30px; display: inline-block; position: relative}
+.mark::before {
+  content: ""; position: absolute; width: 19px; height: 23px; left: 4px; bottom: 0;
+  border-radius: 11px 11px 14px 2px; background: #b74949; transform: rotate(-15deg);
+}
+.mark::after {
+  content: ""; position: absolute; width: 12px; height: 7px; top: 0; left: 12px;
+  border-radius: 0 100% 0 95%; background: #4e7356; transform: rotate(-38deg);
+}
+.mast nav {margin-left: auto; display: flex; gap: clamp(12px, 2.6vw, 36px); font-size: 13px}
+nav a {text-decoration: none; font-weight: 570}
+.hero {display: flex; align-items: end; justify-content: space-between; gap: 24px; padding: 26px 0 18px}
+h1,h2,h3,p {margin: 0}
+h1 {font-size: clamp(28px, 3vw, 44px); line-height: 1.18; letter-spacing: -.05em}
+.hero p {color: var(--muted); margin-top: 8px}
+.stamp {font: 12px/1.5 var(--mono); color: var(--muted); white-space: nowrap}
+.phases {
+  display: grid; grid-template-columns: repeat(5, 1fr); margin-bottom: 18px;
+  border: 1px solid var(--line); border-radius: 9px; overflow: hidden; background: #fff;
+}
+.phase {padding: 10px 15px; border-left: 1px solid var(--line); text-align: left; position: relative}
+.phase:first-child {border: none}
+.phase:hover {background: #f1f5ee}
+.phase[aria-pressed="true"] {background: #e6eee5; box-shadow: inset 0 -3px #386446}
+.phase-head,.phase-name {display: flex; align-items: center; gap: 8px}
+.phase-head {justify-content: space-between}
+.phase-head b,.code {font: 600 12px var(--mono); letter-spacing: .04em}
+.phase-name {margin-top: 3px; font-weight: 650}
+.phase:focus-visible {outline-offset: -3px}
+.state {
+  --tone: #55635c; display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11.5px; font-weight: 600; color: var(--tone); white-space: nowrap;
+}
+.state::before {content: ""; height: 7px; width: 7px; flex: 0 0 7px; background: currentColor; border-radius: 50%}
+[data-state="已落地"] {--tone: #246343}
+[data-state="纸面推导"] {--tone: #24677b}
+[data-state="设计草案"] {--tone: #8a5a1e}
+[data-state="待界定"] {--tone: #a03631}
+[data-state="规划中"] {--tone: #755a86}
+[data-state="参考留档"] {--tone: #586c63}
+.workspace {
+  display: grid; grid-template-columns: minmax(0, 1fr) clamp(276px, 24vw, 360px);
+  border: 1px solid var(--line); border-radius: 11px; overflow: hidden; background: #fff;
+}
+.board {min-width: 0}
+.board-top,.filters {
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  padding: 12px 17px; border-bottom: 1px solid var(--line);
+}
+.board-top h2 {font-size: 16px; font-weight: 720}
+.tree-sign {font: 19px var(--mono); color: #46725a; margin-right: 2px}
+#count,.quiet {color: var(--muted); font-size: 12px}
+.tools {display: flex; align-items: center; gap: 6px; margin-left: auto}
+.control,.zoom {
+  min-height: 30px; border: 1px solid var(--line); border-radius: 5px;
+  background: #fff; padding: 3px 9px; font-size: 12px;
+}
+.control:hover,.zoom:hover,.rel:hover,.fold:hover {background: #edf3ea}
+.zoom {width: 30px; font: 16px var(--mono); padding: 0}
+.zoom:disabled {opacity: .4; cursor: default}
+#scale {min-width: 35px; text-align: center; font: 11px var(--mono)}
+.filters {padding-block: 9px; background: #fafbf8}
+.find {
+  display: flex; align-items: center; gap: 7px; flex: 1; min-width: 155px; height: 33px;
+  padding: 0 10px; border: 1px solid var(--line); border-radius: 5px; background: #fff; color: var(--muted);
+}
+.lens {
+  width: 12px; height: 12px; border: 1.5px solid currentColor; border-radius: 50%;
+  position: relative; flex: none; margin-right: 2px;
+}
+.lens::after {
+  content: ""; height: 1.5px; width: 6px; background: currentColor;
+  position: absolute; right: -5px; bottom: -2px; transform: rotate(45deg);
+}
+input {width: 100%; border: 0; background: transparent; font-size: 13px}
+select {
+  max-width: 100%; height: 33px; border-radius: 5px; border: 1px solid var(--line);
+  background: #fff; font-size: 13px; padding-inline: 8px;
+}
+#viewport {
+  height: clamp(420px, 55vh, 720px); overflow: auto; background-color: #f8faf6;
+  background-image: radial-gradient(#d4ded0 .85px, transparent .85px); background-size: 16px 16px;
+  overscroll-behavior: contain; scrollbar-color: #a8b6a8 transparent;
+}
+#diagram {--gap: 24px; --wire: #a9b9ab; width: max-content; min-width: 100%; padding: 18px 22px}
+.group {display: flex; align-items: center; position: relative}
+.branches {display: flex; flex-direction: column; margin: 0; padding: 0 0 0 var(--gap); position: relative; list-style: none}
+.branches::before {content: ""; position: absolute; left: 0; top: 50%; width: var(--gap); border-top: 1px solid var(--wire)}
+.limb {position: relative; padding: 5px 0 5px var(--gap)}
+.limb::before {content: ""; position: absolute; height: 100%; left: 0; top: 0; border-left: 1px solid var(--wire)}
+.limb:first-child::before {top: 50%; height: 50%}
+.limb:last-child::before {height: 50%}
+.limb:only-child::before {display: none}
+.limb::after {content: ""; position: absolute; top: 50%; left: 0; width: var(--gap); border-top: 1px solid var(--wire)}
+.card {
+  display: flex; align-items: stretch; width: 196px; min-height: 55px;
+  border: 1px solid #b9c8bb; border-radius: 7px; background: #fff;
+  box-shadow: 0 2px 4px #263d2a0a; position: relative;
+}
+.pick {text-align: left; flex: 1; min-width: 0; padding: 8px 10px; border-radius: 6px}
+.node-name {font-size: 13px; font-weight: 680; line-height: 1.35; display: block; overflow-wrap: anywhere}
+.meta {display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin-top: 3px}
+.card .state,.card .code {font-size: 10px}
+.card .code {color: var(--muted)}
+.fold {
+  width: 27px; padding: 0; font: 16px var(--mono); color: #45664e;
+  border-left: 1px solid #dce4da; border-radius: 0 6px 6px 0;
+}
+.card.selected {border: 1px solid #496e55; box-shadow: 0 0 0 2px #a3baa467}
+.card[data-id="root"] {background: var(--deep); color: #fff; border-color: var(--deep); width: 168px}
+.card[data-id="root"] .code,.card[data-id="root"] .fold {color: #dfecdf}
+.card[data-id="root"] .state {color: #f2d3a0}
+.card[data-id="root"] .fold {border-color: #426554}
+.card[data-id="root"] .fold:hover {background: #355849}
+.card.match {border-color: #648963}
+.card.context {background: #f3f6f0}
+.empty {max-width: 340px; margin: 42px 5px; padding: 18px; background: #fff; border: 1px solid var(--line); border-radius: 8px}
+.empty button {margin-top: 12px}
+.inspector {background: #fcfdfa; min-width: 0; border-left: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0}
+.side-head {
+  font-size: 13px; padding: 16px 19px; border-bottom: 1px solid var(--line);
+  font-weight: 680; display: flex; align-items: center; justify-content: space-between;
+}
+#detail {flex: 1 1 0; min-height: 0; overflow: auto; overflow-wrap: anywhere; padding: 17px 19px}
+#detail h2 {font-size: 22px; line-height: 1.25; letter-spacing: -.03em; margin: 6px 0}
+#detail .meta {margin: 8px 0 12px}
+#detail p {font-size: 13px; line-height: 1.7}
+.path {font-size: 11px; color: var(--muted)}
+.section {border-top: 1px solid var(--line); padding-top: 12px; margin-top: 14px}
+.section h3 {font-size: 12px; margin-bottom: 7px; color: #496250}
+.links {display: flex; flex-wrap: wrap; gap: 5px}
+.rel {border: 1px solid #cddacd; background: #f4f7f0; font-size: 12px; padding: 4px 7px; border-radius: 4px; text-align: left}
+.source {display: block; margin: 4px 0; font-size: 12px; overflow-wrap: anywhere}
+footer {color: var(--muted); font-size: 12px; padding: 13px 0 22px}
+footer p {max-width: 920px; margin: 6px 0}
+.legend {display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 8px}
+.mobile-back {display: none}
+@media (min-width: 1500px) {.card {width: 220px} #diagram {--gap: 31px} .pick {padding: 9px 12px}}
+@media (max-width: 1000px) {
+  .phase {padding: 9px 10px} .phase-head {align-items: start; gap: 2px; flex-wrap: wrap}
+  .state {font-size: 11px} #diagram {--gap: 17px} .card {width: 172px} .frame {padding: 0 18px}
+}
+@media (max-width: 760px) {
+  .frame {padding: 0 12px} .mast {height: 49px; gap: 5px} .brand {font-size: 17px} .mast nav {font-size: 12px}
+  .hero {padding: 18px 0 12px; display: block} .hero p {font-size: 12px; margin: 5px 0} .stamp {font-size: 10px}
+  .phases {grid-template-columns: repeat(2, 1fr); margin-bottom: 12px}
+  .phase:nth-child(odd) {border-left: 0} .phase:nth-child(n+3) {border-top: 1px solid var(--line)}
+  .workspace {display: block} .board-top,.filters {padding: 8px 10px} #viewport {height: 390px}
+  #diagram {padding: 12px; --gap: 13px} .card {width: 164px} .card[data-id="root"] {width: 146px}
+  .inspector {display: block; border-left: 0; border-top: 1px solid var(--line)} .mobile-back {display: inline-block}
+  .side-head {padding: 9px 14px} #detail {padding: 14px; overflow: visible} #detail h2 {font-size: 20px}
+}
+</style>
+</head>
+<body>
+<header><div class="frame mast">
+  <span class="mark" aria-hidden="true"></span><span class="brand">RadishGenesis</span>
+  <nav aria-label="项目文档">
+    <a href="../README.md">文档导航 ↗</a>
+    <a href="../topics.md">专题地图 ↗</a>
+    <a href="../status/current.md">当前进度 ↗</a>
+  </nav>
+</div></header>
+<main class="frame">
+  <section class="hero">
+    <div>
+      <h1>架构与进度图</h1>
+      <p>沿树查看研究主线、子专题与系统逻辑边界，点选节点追踪前置依赖、证据等级与仓内依据。</p>
+    </div>
+    <span class="stamp">最近复核 <time id="reviewed"></time></span>
+  </section>
+  <nav class="phases" id="phases" aria-label="按阶段筛选"></nav>
+  <div class="workspace">
+    <section class="board" aria-label="研究与架构树">
+      <div class="board-top">
+        <span class="tree-sign" aria-hidden="true">⑂</span>
+        <h2>主线与子专题</h2>
+        <span id="count" aria-live="polite"></span>
+        <div class="tools">
+          <button class="control" id="expand">展开全树</button>
+          <button id="minus" class="zoom" aria-label="缩小">−</button>
+          <span id="scale"></span>
+          <button id="plus" class="zoom" aria-label="放大">+</button>
+        </div>
+      </div>
+      <div class="filters">
+        <label class="find">
+          <span class="lens" aria-hidden="true"></span>
+          <input id="search" type="search" aria-label="搜索节点" placeholder="搜索研究主线、实验、治理或文档路径…">
+        </label>
+        <select id="status" aria-label="按状态筛选"><option value="">全部状态</option></select>
+        <button class="control" id="reset">返回总览</button>
+      </div>
+      <div id="viewport" tabindex="0" aria-label="可横向及纵向滚动的架构树"><div id="diagram"></div></div>
+    </section>
+    <aside class="inspector" aria-label="节点详情">
+      <div class="side-head">节点详情<button class="control mobile-back" id="back">返回图中节点 ↑</button></div>
+      <div id="detail" tabindex="-1"></div>
+    </aside>
+  </div>
+  <noscript>打开交互树需要浏览器启用 JavaScript。<a href="../topics.md">研究专题归属地图</a>提供同一套主线与依据入口。</noscript>
+  <footer><details open><summary>证据口径与同步规则</summary>
+    <p>树枝表示专题归属，详情中的上下游连接直接依赖的研究前置或治理约束。“已落地”仅用于已通过仓库检查与治理回归的工程基线，不代表研究假设已获实证；本仓未提供模拟器、训练个体或正式实验结果。</p>
+    <p>节点归属以<a href="../topics.md">专题归属地图</a>为准，阶段停止线以<a href="../roadmap.md">研究路线</a>为准，近期重点以<a href="../status/current.md">当前进度</a>为准。变更同批更新并按<a href="../governance/agent-collaboration.md#architecture-map">协作流程</a>定期复核。</p>
+    <div class="legend" id="legend"></div>
+  </details></footer>
+</main>
+<!-- 节点归属、前置依赖、证据状态与最近复核日期在此维护。refs 路径相对于本 HTML。 -->
+<script id="map-data" type="application/json">
+{
+  "reviewed": "2027-01-02",
+  "phases": [
+    {"id": "S0", "title": "研究定义与治理", "status": "已落地"},
+    {"id": "S1", "title": "纸面推导与反例", "status": "纸面推导"},
+    {"id": "S2", "title": "协议冻结与参照", "status": "设计草案"},
+    {"id": "S3", "title": "微型世界与实验", "status": "规划中"},
+    {"id": "S4", "title": "自造未知与迁移", "status": "规划中"}
+  ],
+  "states": {
+    "已落地": "仓库规则、检查器或文档基线已本地验证，不代表研究结论已证实",
+    "纸面推导": "已有可手算的条件推导、反例或吸收态证明，尚无仿真验证",
+    "设计草案": "已有装置、边界或协议草案，待枚举核对、预注册或实现",
+    "待界定": "当前优先推进的开放核心问题，判据与最小反例正在纸面建立",
+    "规划中": "路线图已登记问题与停止线，尚未启动协议冻结或代码实现",
+    "参考留档": "历史讨论与外部文献脉络留档，不替代现行规范或实现依据"
+  },
+  "focus": ["mutual-repair"],
+  "nodes": [
+    {
+      "id": "root",
+      "parent": null,
+      "title": "RadishGenesis",
+      "stage": "S0 / S1",
+      "status": "待界定",
+      "note": "当前追问两个三角面能否互修。对齐同一原面沿两条边出生后的提议，区分能否获得反补票和有无余款。G01 的 24 项诊断表另行保留。",
+      "refs": {
+        "当前进度": "../status/current.md",
+        "研究路线": "../roadmap.md",
+        "专题归属地图": "../topics.md",
+        "仓库入口": "../../README.md"
+      }
+    },
+    {
+      "id": "active-exploration",
+      "parent": "root",
+      "title": "生存目标与主动探索",
+      "stage": "S1 / S2 / S3 / S4",
+      "status": "设计草案",
+      "note": "围绕“足够安全时智能体是否仍会主动做实验”展开，从庇护所理论反例推进到 G01 三槽水流对照与后续双石阈值、自造未知问题。",
+      "up": ["method-governance", "world-architecture"],
+      "refs": {
+        "专题归属": "../topics.md#active-exploration",
+        "研究路线": "../roadmap.md"
+      }
+    },
+    {
+      "id": "individual-origins",
+      "parent": "root",
+      "title": "无预设个体的起源与连续性",
+      "stage": "S1 / S3",
+      "status": "待界定",
+      "note": "从局部补缺追到两面互修。保留原位、自身修复、换面接续和断后重建需要不同证据。个体边界与继承判据仍待界定。",
+      "up": ["method-governance"],
+      "refs": {
+        "专题归属": "../topics.md#individual-origins",
+        "研究路线": "../roadmap.md#个体如何形成与延续"
+      }
+    },
+    {
+      "id": "world-architecture",
+      "parent": "root",
+      "title": "微型世界与观察者架构",
+      "stage": "S0 / S2 / S3",
+      "status": "设计草案",
+      "note": "约束世界、个体、跨局筛选、观察者与副本测试的逻辑信息边界与未来验收例，防止暗闸真值或评估反馈泄漏进被测策略。",
+      "up": ["method-governance"],
+      "refs": {
+        "专题归属": "../topics.md#world-architecture",
+        "边界定义": "boundaries.md"
+      }
+    },
+    {
+      "id": "method-governance",
+      "parent": "root",
+      "title": "研究方法与仓库治理",
+      "stage": "S0",
+      "status": "已落地",
+      "note": "维护五级证据规范、文档元数据标准、分支保护和资产、体量、目录三项共享门禁。远端合并门禁待首次真实 PR 核验。",
+      "refs": {
+        "专题归属": "../topics.md#method-governance",
+        "协作约定": "../../AGENTS.md"
+      }
+    },
+    {
+      "id": "shelter",
+      "parent": "active-exploration",
+      "title": "永恒庇护所与一比特信息",
+      "stage": "S1",
+      "status": "纸面推导",
+      "note": "手算给出仅按永生概率筛选无法推出探索必然发生的上界与 p>2c 条件，说明安全高台上的探索可能来自跨环境共用策略。",
+      "up": ["research-method"],
+      "refs": {
+        "条件推导": "../research/shelter.md"
+      }
+    },
+    {
+      "id": "g01-stones",
+      "parent": "active-exploration",
+      "title": "G01 · 三块石头和一股水",
+      "stage": "S1 / S2 / S3",
+      "status": "设计草案",
+      "note": "三槽单闸配对实验草案，含高台评估、提前揭晓对照与五类替代解释。尚缺 24 项真值表独立枚举、最弱捷径构造、预算统计判据与预注册。",
+      "up": ["shelter", "world-boundary", "exp-template"],
+      "refs": {
+        "实验设计": "../experiments/G01-stones.md",
+        "保留任务": "../status/current.md#保留的-g01-任务"
+      }
+    },
+    {
+      "id": "exp-template",
+      "parent": "active-exploration",
+      "title": "实验协议与复核记录模板",
+      "stage": "S0 / S2",
+      "status": "已落地",
+      "note": "统一冻结协议必填字段与运行后独立记录格式，强制区分探索性试跑、预注册检验、复跑与更正。",
+      "up": ["research-method"],
+      "refs": {
+        "协议模板": "../experiments/template.md"
+      }
+    },
+    {
+      "id": "self-made-unknown",
+      "parent": "active-exploration",
+      "title": "双石阈值与自造未知问题",
+      "stage": "S3 / S4",
+      "status": "规划中",
+      "note": "在 G01 确立基础后，依次检验单闸→双石阈值理论修正，以及水推石自建回路与等复杂度随机装置上的迁移差异。",
+      "up": ["g01-stones", "world-runtime"],
+      "refs": {
+        "研究路线": "../roadmap.md"
+      }
+    },
+    {
+      "id": "first-universe",
+      "parent": "individual-origins",
+      "title": "第一个宇宙 · 三角网格",
+      "stage": "S1",
+      "status": "纸面推导",
+      "note": "6×6 周期三角网格与两条局部规则：手算分开甲乙两态的一步亮点增量与原位补缺，并证明有限网格几乎必然落入全暗吸收态。",
+      "up": ["shelter", "research-method"],
+      "refs": {
+        "三角网格推导": "../research/first-universe.md"
+      }
+    },
+    {
+      "id": "continuity",
+      "parent": "individual-origins",
+      "title": "忒修斯之船与第一个「自己」",
+      "stage": "S1",
+      "status": "待界定",
+      "note": "六步推导区分局部反馈与固定回放。交换只读记录和参与回传的载体产生不同结果，等值外部代供仍能复现基准。个体边界与分支继承仍待界定。",
+      "up": ["first-universe"],
+      "refs": {
+        "连续性问题": "../research/continuity.md",
+        "一比特回传": "../research/continuity.md#feedback",
+        "外部痕迹": "../research/continuity.md#external-traces",
+        "回传对照": "../research/continuity.md#trace-return"
+      }
+    },
+    {
+      "id": "interdependence",
+      "parent": "individual-origins",
+      "title": "从共享到共同维持",
+      "stage": "S1",
+      "status": "纸面推导",
+      "note": "共边与共点回路可保留不同的历史。单粒子对照区分竞争和互利，双色信号装置区分互补依赖与连接恢复。配对和加固仍由研究者给定。",
+      "up": ["continuity"],
+      "refs": {
+        "共享回路": "../research/interdependence.md#overlap",
+        "竞争与互利": "../research/interdependence.md#scarcity",
+        "互补依赖": "../research/interdependence.md#dependence",
+        "连接恢复": "../research/interdependence.md#connection",
+        "内部协调": "../research/interdependence.md#coordination"
+      }
+    },
+    {
+      "id": "mutual-repair",
+      "parent": "individual-origins",
+      "title": "两面互修与有限额度",
+      "stage": "S1",
+      "status": "待界定",
+      "note": "谁补回了共边缺口？固定出生前的排列，对齐 648 种面票。区分搭档、放行和选面变化，追到首伤与反补时的余款。全图付款概率仅供观察者核对。六邻可辨性和多轮延续仍待检验。",
+      "up": ["first-universe", "interdependence", "world-boundary"],
+      "refs": {
+        "自修与反补": "../research/mutual-repair.md",
+        "面票与六邻": "../research/mutual-repair.md#tickets",
+        "出生与反补判据": "../research/mutual-repair.md#birth",
+        "付款差的对照": "../research/mutual-repair.md#spending",
+        "接下来的事项": "../status/current.md#continuity-next"
+      }
+    },
+    {
+      "id": "origins-note",
+      "parent": "individual-origins",
+      "title": "起源札记（背景参考）",
+      "stage": "S0 / S1",
+      "status": "参考留档",
+      "note": "记录从 5ms 策略推理、焓缺口第四世界到庇护所、G01 与忒修斯之船的问题演化脉络及相关文献提醒，标注 authority: reference。",
+      "refs": {
+        "起源札记": "../research/origins.md"
+      }
+    },
+    {
+      "id": "world-boundary",
+      "parent": "world-architecture",
+      "title": "信息边界与逻辑分工",
+      "stage": "S0 / S2",
+      "status": "设计草案",
+      "note": "定义世界、个体、跨局筛选、观察者与副本测试的允许信息流及四类未来验收例（相同经历、单条件副本、关闭观察者、记忆生命周期）。",
+      "up": ["research-method"],
+      "refs": {
+        "架构边界": "boundaries.md"
+      }
+    },
+    {
+      "id": "world-runtime",
+      "parent": "world-architecture",
+      "title": "微型世界模拟器与参照策略",
+      "stage": "S2 / S3",
+      "status": "规划中",
+      "note": "尚未冻结实现语言或模型架构；首次模拟前须先完成纸面反例与参照策略枚举，明确研究者预置能力与可证伪预测。",
+      "up": ["world-boundary", "g01-stones"],
+      "refs": {
+        "边界验收例": "boundaries.md#未来实现的验收例",
+        "何时讨论模型": "../roadmap.md#何时讨论模型"
+      }
+    },
+    {
+      "id": "observer-replay",
+      "parent": "world-architecture",
+      "title": "只读观察者与副本回放",
+      "stage": "S3",
+      "status": "规划中",
+      "note": "支持暂停时间、复制内部状态与只改单一线索的独立对照测量，且开关观察者不得改变原局动作与世界转移。",
+      "up": ["world-boundary", "world-runtime"],
+      "refs": {
+        "边界定义": "boundaries.md"
+      }
+    },
+    {
+      "id": "research-method",
+      "parent": "method-governance",
+      "title": "研究规范与证据分级",
+      "stage": "S0",
+      "status": "已落地",
+      "note": "规定五级证据与对应表述边界，要求运行前登记指标/随机流/停止规则，保留负结果与更正链，不以门禁通过替代实验验收。",
+      "refs": {
+        "研究规范": "../research/method.md"
+      }
+    },
+    {
+      "id": "doc-standards",
+      "parent": "method-governance",
+      "title": "文档规范与协作流程",
+      "stage": "S0",
+      "status": "已落地",
+      "note": "项目生命周期由当前进度中的 projectLifecycle 声明，与单篇文档的维护属性分开。按 A/B/C 级别同步并定期复核。讨论与实验材料分仓隔离，公开检查独立运行。",
+      "refs": {
+        "文档规范": "../STANDARDS.md",
+        "协作流程": "../governance/agent-collaboration.md",
+        "讨论留存与接续": "../governance/agent-collaboration.md#discussion",
+        "本地两仓": "../governance/agent-collaboration.md#local-repos",
+        "文档导航": "../README.md"
+      }
+    },
+    {
+      "id": "repo-gates",
+      "parent": "method-governance",
+      "title": "分支保护与共享门禁",
+      "stage": "S0",
+      "status": "已落地",
+      "note": "本地钩子和工作流核对资产、体量与目录。PR 与手动运行都单独审计目录。离线回归覆盖传入历史的中间提交，真实 PR 门禁仍待核验。",
+      "refs": {
+        "仓库治理": "../governance/repository-governance.md",
+        "主线保护": "../../.github/rulesets/README.md",
+        "PR 工作流": "../../.github/workflows/pr-check.yml",
+        "治理策略脚本": "../../scripts/policy.py",
+        "目录策略": "../../.radish-layout/policy.tsv",
+        "ADR 0001": "../adr/0001-branch-and-pr-governance.md",
+        "ADR 0002": "../adr/0002-bootstrap-baselines.md"
+      }
+    }
+  ]
+}
+</script>
+<script>
+const data = JSON.parse(document.getElementById('map-data').textContent);
+const nodes = data.nodes;
+const byId = new Map(nodes.map(n => [n.id, n]));
+const children = new Map(nodes.map(n => [n.id, []]));
+const consumers = new Map(nodes.map(n => [n.id, []]));
+for (const n of nodes) {
+  if (n.parent) children.get(n.parent).push(n.id);
+  for (const u of (n.up || [])) consumers.get(u).push(n.id);
+}
+const defaultOpen = ['root', ...children.get('root')];
+let opened = new Set(defaultOpen);
+let selected = 'root';
+let phase = '';
+let zoom = 1;
+
+const el = id => document.getElementById(id);
+const diagram = el('diagram');
+const viewport = el('viewport');
+const search = el('search');
+const statusSel = el('status');
+
+function make(tag, cls, text) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+function button(text, cls, handler) {
+  const btn = make('button', cls, text);
+  btn.type = 'button';
+  btn.addEventListener('click', handler);
+  return btn;
+}
+function badge(state) {
+  const s = make('span', 'state', state);
+  s.dataset.state = state;
+  return s;
+}
+function lineage(id) {
+  const path = [];
+  for (let cur = id; cur; cur = byId.get(cur).parent) path.unshift(cur);
+  return path;
+}
+function section(heading) {
+  const box = make('div', 'section');
+  box.append(make('h3', '', heading));
+  return box;
+}
+function relations(panel, heading, ids) {
+  if (!ids || !ids.length) return;
+  const box = section(heading);
+  const list = make('div', 'links');
+  for (const id of ids) {
+    const target = byId.get(id);
+    if (!target) continue;
+    list.append(button(target.title, 'rel', () => jump(id, true)));
+  }
+  box.append(list);
+  panel.append(box);
+}
+function details() {
+  const panel = el('detail');
+  panel.replaceChildren();
+  const n = byId.get(selected);
+  if (!n) {
+    panel.append(make('p', 'quiet', '当前筛选条件下没有可展示的节点。'));
+    return;
+  }
+  const trail = lineage(n.id).map(id => byId.get(id).title).join(' / ');
+  panel.append(make('div', 'path', trail), make('h2', '', n.title));
+  const meta = make('div', 'meta');
+  meta.append(badge(n.status), make('span', 'code', n.stage));
+  panel.append(meta, make('p', '', n.note));
+  if (data.states[n.status]) {
+    const def = section('证据口径');
+    def.append(make('p', 'quiet', data.states[n.status]));
+    panel.append(def);
+  }
+  if (n.id === 'root' && data.focus && data.focus.length) {
+    relations(panel, '当前优先焦点', data.focus);
+  }
+  relations(panel, '上游 · 直接依赖', n.up || []);
+  relations(panel, '下游 · 引用方', consumers.get(n.id));
+  const refs = section('仓内依据');
+  for (const [label, url] of Object.entries(n.refs)) {
+    const link = make('a', 'source', label + ' ↗');
+    link.href = url;
+    refs.append(link);
+  }
+  panel.append(refs);
+  relations(panel, '直属子节点', children.get(n.id));
+  panel.scrollTop = 0;
+}
+function isMobile() {
+  return window.matchMedia('(max-width: 760px)').matches;
+}
+function selectNode(id, showDetail) {
+  const previous = diagram.querySelector('.selected');
+  if (previous) {
+    previous.classList.remove('selected');
+    previous.querySelector('.pick').setAttribute('aria-pressed', 'false');
+  }
+  selected = id;
+  const card = el('node-' + id);
+  if (card) {
+    card.classList.add('selected');
+    card.querySelector('.pick').setAttribute('aria-pressed', 'true');
+  }
+  history.replaceState(null, '', '#' + id);
+  details();
+  if (showDetail && isMobile()) el('detail').focus();
+}
+function reveal(id, focus) {
+  const card = el('node-' + id);
+  if (!card) return;
+  const rect = card.getBoundingClientRect();
+  const view = viewport.getBoundingClientRect();
+  if (rect.left < view.left || rect.right > view.right || rect.top < view.top || rect.bottom > view.bottom) {
+    viewport.scrollBy(
+      rect.left - view.left - (view.width - rect.width) / 2,
+      rect.top - view.top - (view.height - rect.height) / 2
+    );
+  }
+  if (focus) card.querySelector('.pick').focus({preventScroll: true});
+}
+function clearFilters() {
+  search.value = statusSel.value = phase = '';
+}
+function jump(id, focus) {
+  if (!byId.has(id)) return;
+  if (!el('node-' + id)) clearFilters();
+  for (const ancestor of lineage(id).slice(0, -1)) opened.add(ancestor);
+  selected = id;
+  draw();
+  selectNode(id, focus);
+  reveal(id, focus && !isMobile());
+}
+function overview() {
+  clearFilters();
+  opened = new Set(defaultOpen);
+  selected = 'root';
+  setZoom(1);
+  draw();
+  selectNode('root', false);
+  viewport.scrollTo(0, 0);
+}
+function fold(id) {
+  if (opened.has(id)) {
+    opened.delete(id);
+    if (lineage(selected).includes(id)) selected = id;
+  } else {
+    opened.add(id);
+  }
+  draw();
+  selectNode(selected, false);
+  el('node-' + id).querySelector('.fold').focus({preventScroll: true});
+  reveal(id, false);
+}
+function branch(n, visible, matches) {
+  const row = make('div', 'group');
+  const card = make('div', 'card');
+  card.id = 'node-' + n.id;
+  card.dataset.id = n.id;
+  if (visible) card.classList.add(matches.has(n.id) ? 'match' : 'context');
+  if (selected === n.id) card.classList.add('selected');
+  const pick = button('', 'pick', () => selectNode(n.id, true));
+  pick.setAttribute('aria-label', n.title + '，' + n.status);
+  pick.setAttribute('aria-pressed', String(selected === n.id));
+  pick.append(make('span', 'node-name', n.title));
+  const meta = make('span', 'meta');
+  const stages = n.stage.split(' / ');
+  const compact = stages.length > 2 ? stages[0] + '…' + stages[stages.length - 1] : n.stage;
+  meta.append(badge(n.status), make('span', 'code', compact));
+  pick.append(meta);
+  card.append(pick);
+  row.append(card);
+  const kids = children.get(n.id).filter(id => !visible || visible.has(id));
+  if (kids.length) {
+    const open = visible || opened.has(n.id);
+    if (!visible) {
+      const toggle = button(open ? '−' : '+', 'fold', () => fold(n.id));
+      toggle.setAttribute('aria-label', (open ? '折叠' : '展开') + n.title);
+      toggle.setAttribute('aria-expanded', String(Boolean(open)));
+      card.append(toggle);
+    }
+    if (open) {
+      const list = make('ul', 'branches');
+      for (const id of kids) {
+        const li = make('li', 'limb');
+        li.append(branch(byId.get(id), visible, matches));
+        list.append(li);
+      }
+      row.append(list);
+    }
+  }
+  return row;
+}
+function matchesSearch(n, query) {
+  const fields = [n.id, n.title, n.stage, n.status, n.note, ...Object.keys(n.refs), ...Object.values(n.refs)];
+  return fields.join(' ').toLowerCase().includes(query);
+}
+function draw() {
+  const query = search.value.trim().toLowerCase();
+  const filtering = Boolean(query || statusSel.value || phase);
+  const matches = new Set(nodes.filter(n =>
+    (!query || matchesSearch(n, query)) &&
+    (!phase || n.stage.split(' / ').includes(phase)) &&
+    (!statusSel.value || statusSel.value === n.status)
+  ).map(n => n.id));
+  const visible = filtering ? new Set([...matches].flatMap(lineage)) : null;
+  for (const btn of el('phases').children) btn.setAttribute('aria-pressed', String(phase === btn.dataset.phase));
+  el('expand').disabled = filtering;
+  const full = nodes.every(n => !children.get(n.id).length || opened.has(n.id));
+  el('expand').textContent = full ? '收起全树' : '展开全树';
+  diagram.replaceChildren();
+  if (matches.size) {
+    if (!filtering && !selected) selected = 'root';
+    if (filtering && !visible.has(selected)) selected = matches.values().next().value;
+    diagram.append(branch(byId.get('root'), visible, matches));
+  } else {
+    selected = null;
+    const empty = make('div', 'empty');
+    empty.append(
+      make('h3', '', '没有匹配节点'),
+      make('p', 'quiet', '试试主线名称、实验编号、文档路径或其他状态。'),
+      button('清除筛选', 'control', overview)
+    );
+    diagram.append(empty);
+  }
+  const count = diagram.querySelectorAll('.card').length;
+  el('count').textContent = filtering ? matches.size + ' 项匹配' : count + ' / ' + nodes.length + ' 节点';
+  details();
+}
+function filterChanged() {
+  selected = null;
+  draw();
+  if (selected) {
+    selectNode(selected, false);
+    reveal(selected, false);
+  }
+}
+function setZoom(value) {
+  zoom = Math.max(.5, Math.min(1.6, Math.round(value * 10) / 10));
+  diagram.style.zoom = zoom;
+  el('scale').textContent = Math.round(zoom * 100) + '%';
+  el('minus').disabled = zoom <= .5;
+  el('plus').disabled = zoom >= 1.6;
+}
+el('reviewed').textContent = el('reviewed').dateTime = data.reviewed;
+for (const p of data.phases) {
+  const btn = button('', 'phase', () => {phase = phase === p.id ? '' : p.id; filterChanged();});
+  btn.dataset.phase = p.id;
+  btn.setAttribute('aria-label', p.id + ' ' + p.title + '，' + p.status);
+  const head = make('span', 'phase-head');
+  head.append(make('b', '', p.id), badge(p.status));
+  btn.append(head, make('span', 'phase-name', p.title));
+  el('phases').append(btn);
+}
+for (const [name, desc] of Object.entries(data.states)) {
+  const item = make('span');
+  item.append(badge(name), document.createTextNode('：' + desc));
+  el('legend').append(item);
+}
+for (const value of new Set(nodes.map(n => n.status))) statusSel.add(new Option(value, value));
+statusSel.addEventListener('change', filterChanged);
+search.addEventListener('input', filterChanged);
+el('reset').addEventListener('click', overview);
+el('expand').addEventListener('click', () => {
+  const full = nodes.every(n => !children.get(n.id).length || opened.has(n.id));
+  opened = new Set(full ? ['root'] : nodes.map(n => n.id));
+  if (full) selected = 'root';
+  draw();
+  selectNode(selected, false);
+  reveal(selected, false);
+});
+el('plus').addEventListener('click', () => {setZoom(zoom + .1); reveal(selected, false);});
+el('minus').addEventListener('click', () => {setZoom(zoom - .1); reveal(selected, false);});
+el('back').addEventListener('click', () => {
+  viewport.scrollIntoView({block: 'center'});
+  reveal(selected, true);
+});
+setZoom(1);
+const initial = location.hash.slice(1);
+if (byId.has(initial)) jump(initial, false);
+else draw();
+</script>
+</body>
+</html>

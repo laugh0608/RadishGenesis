@@ -13,9 +13,13 @@ Thumbs.db
 *.pem
 *.p12
 *.pfx
-private/
 secrets/
 *.log
+
+# Independent local repositories and the previous notes path
+private/
+/RadishGenesisNotes/
+/RadishGenesisLab/
 
 # Disposable environments and build output
 .venv/
